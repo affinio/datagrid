@@ -1,6 +1,6 @@
 {
   "name": "@affino/datagrid-vue",
-  "version": "0.17.8",
+  "version": "0.17.9",
   "publishConfig": {
     "access": "public"
   },
@@ -106,7 +106,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "rm -rf dist tsconfig.public.tsbuildinfo && pnpm --filter @affino/export-xlsx build && pnpm --filter @affino/datagrid-formula-engine build && pnpm --filter @affino/datagrid-core... build && pnpm --filter @affino/datagrid-orchestration build && pnpm --filter @affino/datagrid-worker... build && pnpm --filter @affino/datagrid-chrome... build && pnpm --filter @affino/datagrid-theme... build && pnpm --filter @affino/datagrid-gantt... build && tsc -p tsconfig.public.json && node ../../scripts/fix-esm-specifiers.mjs dist/headless && vite build --config vite.app.config.ts && vue-tsc -p tsconfig.app.json --declaration --emitDeclarationOnly --outDir dist/app && node scripts/write-unified-root.mjs && rm -f dist/tsconfig.public.tsbuildinfo",
+    "build": "rm -rf dist tsconfig.public.tsbuildinfo && pnpm --filter @affino/export-xlsx build && pnpm --filter @affino/datagrid-formula-engine build && pnpm --filter @affino/datagrid-core... build && pnpm --filter @affino/datagrid-orchestration build && pnpm --filter @affino/datagrid-worker... build && pnpm --filter @affino/datagrid-chrome... build && pnpm --filter @affino/datagrid-theme... build && pnpm --filter @affino/datagrid-gantt... build && tsc -p tsconfig.public.json && node ../../scripts/fix-esm-specifiers.mjs dist/headless && vite build --config vite.app.config.ts && vue-tsc -p tsconfig.app.json --declaration --emitDeclarationOnly --outDir dist/app && node ../../scripts/fix-esm-specifiers.mjs dist/app && node scripts/write-unified-root.mjs && rm -f dist/tsconfig.public.tsbuildinfo",
     "prepack": "pnpm run build",
     "type-check": "tsc -p tsconfig.json --noEmit && vue-tsc -p tsconfig.app.json --noEmit && vue-tsc -p tsconfig.type-contracts.app.json --noEmit",
     "type-check:public": "node ./scripts/type-check-public.mjs",

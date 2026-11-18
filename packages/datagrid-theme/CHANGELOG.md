@@ -1,5 +1,11 @@
 # @affino/datagrid-theme
 
+## 0.4.1
+
+### Fixed
+
+- Add Node.js ESM extensions to emitted declaration imports for `NodeNext` consumers.
+
 ## 0.4.0
 
 ### Added

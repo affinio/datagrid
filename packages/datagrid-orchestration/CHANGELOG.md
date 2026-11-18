@@ -1,5 +1,11 @@
 # @affino/datagrid-orchestration
 
+## 0.8.5
+
+### Fixed
+
+- Add Node.js ESM extensions to emitted declaration imports for `NodeNext` consumers.
+
 ## 0.8.3
 
 ### Added

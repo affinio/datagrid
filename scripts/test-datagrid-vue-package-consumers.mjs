@@ -19,6 +19,7 @@ try {
     vue: packPackage("datagrid-vue"),
   }
   runFixture("table-and-headless", tarballs, false)
+  runFixture("table-and-headless-nodenext", tarballs, false, "NodeNext")
   runFixture("gantt", tarballs, true)
   console.log("AFFINO_DATAGRID_VUE_PACKED_CONSUMERS_OK")
 } finally {
@@ -37,7 +38,7 @@ function packPackage(packageName) {
   return resolve(fixtureRoot, filename)
 }
 
-function runFixture(name, tarballs, withGantt) {
+function runFixture(name, tarballs, withGantt, moduleResolution = "Bundler") {
   const fixture = join(fixtureRoot, name)
   mkdirSync(join(fixture, "src"), { recursive: true })
   writeFileSync(join(fixture, "package.json"), JSON.stringify({
@@ -60,8 +61,8 @@ function runFixture(name, tarballs, withGantt) {
   writeFileSync(join(fixture, "tsconfig.json"), JSON.stringify({
     compilerOptions: {
       target: "ES2022",
-      module: "ESNext",
-      moduleResolution: "Bundler",
+      module: moduleResolution === "NodeNext" ? "NodeNext" : "ESNext",
+      moduleResolution,
       strict: true,
       skipLibCheck: false,
       lib: ["ES2022", "DOM"],
@@ -80,14 +81,21 @@ function runFixture(name, tarballs, withGantt) {
       "",
     ].join("\n")
     : [
-      'import { DataGrid, type DataGridProps, type DataGridRowsEditedEvent } from "@affino/datagrid-vue"',
+      'import { DataGrid, createDataGridSettingsAdapter, exportDataGridXlsx, type DataGridProps, type DataGridRowsEditedEvent } from "@affino/datagrid-vue"',
       'import { useDataGridRuntime, type DataGridApiRowsEditedEvent, type DataGridApplyEditsOptions } from "@affino/datagrid-vue/headless"',
+      "type AssertNotAny<T> = 0 extends (1 & T) ? never : T",
+      "const gridTypeCheck: AssertNotAny<typeof DataGrid> = DataGrid",
+      "const exportTypeCheck: AssertNotAny<typeof exportDataGridXlsx> = exportDataGridXlsx",
+      "const settingsAdapterTypeCheck: AssertNotAny<typeof createDataGridSettingsAdapter> = createDataGridSettingsAdapter",
       "const component: typeof DataGrid = DataGrid",
       "const headlessRuntime: typeof useDataGridRuntime = useDataGridRuntime",
       "const propsType: DataGridProps | undefined = undefined",
       "const event: DataGridRowsEditedEvent<{ id: string }> | DataGridApiRowsEditedEvent<{ id: string }> | undefined = undefined",
       'const options: DataGridApplyEditsOptions = { source: "grid" }',
       "void component",
+      "void gridTypeCheck",
+      "void exportTypeCheck",
+      "void settingsAdapterTypeCheck",
       "void headlessRuntime",
       "void propsType",
       "void event",

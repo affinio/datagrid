@@ -1,5 +1,12 @@
 # @affino/datagrid-vue
 
+## 0.17.9
+
+### Fixed
+
+- Add Node.js ESM extensions to emitted app and headless declarations so exports retain their types under `NodeNext`.
+- Check packed consumers with both `Bundler` and `NodeNext` module resolution.
+
 ## 0.17.8
 
 ### Added

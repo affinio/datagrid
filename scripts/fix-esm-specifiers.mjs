@@ -10,7 +10,7 @@ if (!existsSync(distRoot)) {
   process.exit(0)
 }
 
-const jsFiles = []
+const outputFiles = []
 const stack = [distRoot]
 while (stack.length > 0) {
   const current = stack.pop()
@@ -24,8 +24,8 @@ while (stack.length > 0) {
       stack.push(fullPath)
       continue
     }
-    if (entry.endsWith(".js")) {
-      jsFiles.push(fullPath)
+    if (entry.endsWith(".js") || entry.endsWith(".d.ts")) {
+      outputFiles.push(fullPath)
     }
   }
 }
@@ -34,6 +34,7 @@ const shouldKeepAsIs = (specifier) => {
   return (
     !specifier.startsWith(".") ||
     specifier.endsWith(".js") ||
+    specifier.endsWith(".d.ts") ||
     specifier.endsWith(".json") ||
     specifier.endsWith(".node")
   )
@@ -46,41 +47,34 @@ const resolveNodeEsmSpecifier = (filePath, specifier) => {
 
   const sourceDir = path.dirname(filePath)
   const candidateBase = path.resolve(sourceDir, specifier)
-  const asFile = `${candidateBase}.js`
-  const asIndex = path.join(candidateBase, "index.js")
+  const declaration = filePath.endsWith(".d.ts")
+  const extension = ".js"
+  const targetExtension = declaration ? ".d.ts" : extension
+  const asFile = `${candidateBase}${targetExtension}`
+  const asIndex = path.join(candidateBase, `index${targetExtension}`)
 
   if (existsSync(asFile)) {
-    return `${specifier}.js`
+    return `${specifier}${extension}`
   }
   if (existsSync(asIndex)) {
-    return `${specifier}/index.js`
+    return `${specifier}/index${extension}`
   }
 
   return specifier
 }
 
 const rewriteSpecifiers = (content, filePath) => {
-  const replacers = [
-    /\bfrom\s*(["'])(\.{1,2}\/[^"']+)\1/g,
-    /\bimport\s*(["'])(\.{1,2}\/[^"']+)\1/g,
-  ]
-
-  let next = content
-  for (const pattern of replacers) {
-    next = next.replace(pattern, (match, quote, specifier) => {
+  return content.replace(/((?:\bfrom\s*|\bimport\s*(?:\(\s*)?))(["'])(\.{1,2}\/[^"']+)\2/g, (match, prefix, quote, specifier) => {
       const normalized = resolveNodeEsmSpecifier(filePath, specifier)
       if (normalized === specifier) {
         return match
       }
-      return match.replace(`${quote}${specifier}${quote}`, `${quote}${normalized}${quote}`)
+      return `${prefix}${quote}${normalized}${quote}`
     })
-  }
-
-  return next
 }
 
 let changedCount = 0
-for (const filePath of jsFiles) {
+for (const filePath of outputFiles) {
   const original = readFileSync(filePath, "utf8")
   const updated = rewriteSpecifiers(original, filePath)
   if (updated !== original) {
