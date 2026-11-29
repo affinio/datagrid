@@ -10324,11 +10324,13 @@ describe("DataGrid app facade contract", () => {
   })
 
   it("materializes placeholder rows when pasting into an empty grid", async () => {
+    const onClipboardPasteResult = vi.fn()
     const wrapper = mount(DataGrid, {
       attachTo: document.body,
       props: {
         rows: [],
         columns: EDITABLE_COLUMNS,
+        onClipboardPasteResult,
         renderMode: "pagination",
         layoutMode: "auto-height",
         placeholderRows: {
@@ -10377,6 +10379,14 @@ describe("DataGrid app facade contract", () => {
         region: "us-east",
         amount: "202",
       })
+      expect(onClipboardPasteResult).toHaveBeenCalledTimes(1)
+      expect(onClipboardPasteResult).toHaveBeenCalledWith(expect.objectContaining({
+        status: "success",
+        attemptedCount: 6,
+        appliedCount: 6,
+        unchangedCount: 0,
+        rejectedCount: 0,
+      }))
     } finally {
       Object.defineProperty(navigator, "clipboard", {
         configurable: true,

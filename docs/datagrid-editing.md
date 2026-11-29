@@ -50,6 +50,8 @@ Invalid drafts keep the editor open and expose invalid editor state. They must n
 
 Clipboard paste uses the same cell draft validation boundary as inline editing for supported cell types. Mixed editable/non-editable or valid/invalid ranges apply only valid editable cells and record history only for committed patches.
 
+On desktop, an explicit mouse double-click can start inline editing during the short scroll-suppression window after virtual scrolling settles. Touch-generated double-taps remain suppressed while scrolling so native touch panning keeps priority.
+
 ## Datasource Commits
 
 Datasource-backed edits are optimistic below the app layer, but the app-stage contract is:

@@ -1,5 +1,21 @@
 # @affino/datagrid-vue
 
+## 0.18.0
+
+### Added
+
+- Emit `clipboard-paste-result` with per-cell source coordinates, stable target identities, counts, status, and structured rejection reasons for locally applied paste operations.
+- Preserve the existing `data-change` / `DataGridRowsEditedEvent` contract.
+- Custom handlers, server delegates, and blocked virtual operations that do not return an authoritative result do not emit fabricated per-cell diagnostics.
+
+### Fixed
+
+- Allow an explicit desktop double-click to activate the intended cell editor during the short post-scroll suppression window; touch-generated double-taps remain suppressed while scrolling.
+
+### Validation
+
+- Clipboard result/history contract tests; exact packed-consumer Chromium regression: 10/10 with scroll suppression active; Vue type checks and package build.
+
 ## 0.17.9
 
 ### Fixed

@@ -24,6 +24,7 @@ import {
   type DataGridAppHistoryRestorationState,
   type DataGridAppPasteOptions,
   type DataGridAppServerClipboardOperations,
+  type UseDataGridAppClipboardOptions,
   useDataGridAppActiveCellViewport,
   useDataGridAppCellSelection,
   useDataGridAppClipboard,
@@ -36,6 +37,7 @@ import {
   useDataGridAppRuntimeSync,
   useDataGridAppViewportLifecycle,
 } from "@affino/datagrid-vue/app"
+import type { DataGridClipboardPasteResult } from "../dataGridClipboardPasteResult"
 import type { DataGridCellEditablePredicate } from "../dataGridEditability"
 import type { DataGridHistoryController } from "../dataGridHistory"
 import type {
@@ -360,6 +362,7 @@ export interface UseDataGridTableStageRuntimeOptions<TRow extends Record<string,
   openContextMenuFromCurrentCell?: () => void
   clearExternalPendingClipboardOperation?: () => boolean
   reportFillWarning?: (message: string) => void
+  reportClipboardPasteResult?: (result: DataGridClipboardPasteResult) => void
   reportCenterPaneDiagnostics?: (payload: DataGridTableStageCenterPaneDiagnostics) => void
   reportFillPlumbingState?: (layer: string, present: boolean) => void
   reportFillPlumbingDetail?: (layer: string, value: string) => void
@@ -1332,7 +1335,9 @@ export function useDataGridTableStageRuntime<
     }
   }
 
-  const clipboard = useDataGridAppClipboard<TRow, unknown>({
+  const clipboardOptions: UseDataGridAppClipboardOptions<TRow, unknown> & {
+    onPasteResult?: (result: DataGridClipboardPasteResult) => void
+  } = {
     mode: options.mode,
     runtime: selectableRuntime as never,
     totalRows: totalSelectableRows,
@@ -1363,10 +1368,12 @@ export function useDataGridTableStageRuntime<
     syncViewport: () => syncViewportFromDom(),
     applyClipboardEdits: options.applyClipboardEdits,
     serverClipboardOperations: createServerClipboardOperations(),
+    onPasteResult: options.reportClipboardPasteResult,
     buildFillMatrixFromRange: options.buildFillMatrixFromRange,
     buildPasteSpecialMatrixFromRange: options.buildPasteSpecialMatrixFromRange,
     ensureEditableRowAtIndex: rowIndex => placeholderRows.ensureMaterializedRowAt(rowIndex, "paste"),
-  })
+  }
+  const clipboard = useDataGridAppClipboard<TRow, unknown>(clipboardOptions)
 
   const {
     normalizeClipboardRange,

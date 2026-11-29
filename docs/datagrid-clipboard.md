@@ -52,7 +52,11 @@ Matrix semantics:
 - Ragged rows currently treat missing cells as empty strings.
 - A single terminal row separator is treated as a payload terminator; additional blank rows are preserved.
 
-The canonical local app path reports structured paste counts for target, applied, blocked, skipped, and invalid cells. The public `applyClipboardEdits` return value remains the existing updated-row count for API stability.
+For authoritative local paste operations, the `DataGrid` component emits `clipboard-paste-result` once, including for native keyboard paste, rejected-only paste, and no-op paste. The payload reports `status`, `attemptedCount`, `appliedCount`, `unchangedCount`, `rejectedCount`, and per-cell `rejections`. It preserves `data-change` / `DataGridRowsEditedEvent` semantics and the existing `applyClipboardEdits` updated-row return value. Custom edit handlers, server delegates, and preflight-blocked virtual operations that do not return the result contract do not emit fabricated cell diagnostics.
+
+Counts are cell-level and satisfy `attemptedCount = appliedCount + unchangedCount + rejectedCount`. `success` means at least one edit was applied and none rejected; `partial` means an applied or unchanged target and at least one rejection; `rejected` means every attempted target was rejected; `no-op` means no edit was applied and no target was rejected. Empty clipboard input produces `no-op` with zero counts. Ragged rows use the first row's width: missing values in later rows map to empty strings and extra values beyond that width are ignored. Repeated mappings count once per destination cell; clipped matrix targets are reported as out-of-range. Rejection entries include zero-based source matrix coordinates, stable row/column identity when resolvable, and a structured reason (`invalid-value`, `non-editable`, `out-of-range`, or `unsupported`). Editability policies currently expose a single non-editable outcome, so the result does not claim to distinguish read-only policy from other editability rejection.
+
+Unchanged valid values count as unchanged and are omitted from row mutations and history. Rejected cells remain untouched. Applied edits from one paste retain the existing single history transaction behavior. Server delegated paste results do not yet provide per-cell diagnostics; hosts needing those details must return through the local application path until the server contract supports them.
 
 ## Validation
 
@@ -101,6 +105,8 @@ Browser validation covers copied and cut clipboard outlines across vertical remo
 ## Performance Gates
 
 `bench:datagrid:enterprise:clipboard:assert` gates the current materialized copy/paste path for copy creation, TSV parser cost, paste payload creation, paste patch application, and total paste latency. `bench:datagrid:enterprise:clipboard:browser:assert` gates Chromium clipboard write/read/round-trip latency with granted clipboard permissions. Real-device mobile clipboard workflows remain planned gates.
+
+`bench:datagrid:clipboard:result-ratios` measures the authoritative Vue clipboard application path for small valid/mixed pastes and 20,000-cell pastes with 0%, 1%, 50%, and 100% invalid numeric cells. It records total latency, separate parser and validator measurements, result JSON size/serialization time, snapshot JSON bytes, and process heap delta. Parser and validator timings are independent measurements, not an additive breakdown of overall paste time. The result object is constructed inside the paste path; this API has no separate construction timer, so result serialization is reported as a distinct observable cost and result construction remains included in overall latency.
 
 ## Unsupported Or Planned Scope
 

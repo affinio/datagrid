@@ -45,6 +45,7 @@ import {
   type DataGridAppAdvancedFilterColumnOption,
 } from "@affino/datagrid-vue/app"
 import type { UseDataGridAppAdvancedFilterBuilderResult } from "@affino/datagrid-vue/app"
+import type { DataGridClipboardPasteResult } from "../dataGridClipboardPasteResult"
 import {
   useDataGridContextMenuActionRouter,
   useDataGridContextMenuAnchor,
@@ -924,6 +925,10 @@ export default defineComponent({
     },
     reportFillWarning: {
       type: Function as PropType<((message: string) => void) | undefined>,
+      default: undefined,
+    },
+    reportClipboardPasteResult: {
+      type: Function as PropType<((result: DataGridClipboardPasteResult) => void) | undefined>,
       default: undefined,
     },
     reportCenterPaneDiagnostics: {
@@ -4138,6 +4143,7 @@ export default defineComponent({
       flushRowSelectionSnapshotUpdates: props.flushRowSelectionSnapshotUpdates,
       clearExternalPendingClipboardOperation: clearPendingRowClipboardOperation,
       reportFillWarning: reportGridStatus,
+      reportClipboardPasteResult: props.reportClipboardPasteResult,
       reportCenterPaneDiagnostics: props.reportCenterPaneDiagnostics,
       reportFillPlumbingState: props.reportFillPlumbingState,
       reportFillPlumbingDetail: props.reportFillPlumbingDetail,

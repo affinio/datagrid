@@ -207,6 +207,16 @@ Relevant regressions:
 - `e2e/sandbox-tree-pivot.spec.ts` (`tree group anchor survives collapse and expand roundtrip`)
 - `e2e/sandbox-interactions.spec.ts` (`placeholder tail materialization keeps selection anchor and fill handle`)
 
+## Symptom: A desktop double-click does not open an editor immediately after virtual scrolling
+
+Checks:
+- Verify the rendered cell and pointer target carry the intended stable row ID and column key.
+- The stage suppresses incidental inline-edit starts during active body scrolling. An explicit desktop `dblclick` is allowed through that short suppression window; touch-generated double-taps remain suppressed.
+- Verify the editor mounts on the same stable target and that the committed row patch uses that target.
+
+Relevant regression:
+- `packages/datagrid-vue/src/app-layer/stage/__tests__/useDataGridStageCellRendering.spec.ts` (scroll suppression keeps touch double-taps blocked while allowing explicit desktop double-click editing).
+
 ## Symptom: Inline edits on visual placeholder rows are rejected as conflicts
 
 Checks:

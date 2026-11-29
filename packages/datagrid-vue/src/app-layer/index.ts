@@ -31,6 +31,7 @@ export type {
   DataGridComponentFor,
   DataGridCellEditEvent,
   DataGridRowsEditedEvent,
+  DataGridClipboardPasteResultEvent,
   DataGridCaptureFocusAnchorOptions,
   DataGridExposed,
   DataGridExposedRuntime,

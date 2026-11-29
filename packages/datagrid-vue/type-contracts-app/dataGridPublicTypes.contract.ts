@@ -3,6 +3,7 @@ import {
   defineDataGridColumns,
   type DataGridAppColumnInput,
   type DataGridColumnMenuProp,
+  type DataGridProps,
 } from "../src/unified"
 
 interface GridLotRow {
@@ -36,6 +37,12 @@ const typedColumns = defineDataGridColumns<GridLotRow>()([
 ])
 
 const columnsForComponentProp: readonly DataGridAppColumnInput[] = typedColumns
+const virtualizationForComponentProp: DataGridProps<GridLotRow>["virtualization"] = {
+  rows: true,
+  columns: true,
+  rowOverscan: 8,
+  columnOverscan: 2,
+}
 
 const columnMenuOptions = defineDataGridColumnMenu({
   trigger: "button+contextmenu",
@@ -60,4 +67,5 @@ const columnMenuOptions = defineDataGridColumnMenu({
 const columnMenuForComponentProp: DataGridColumnMenuProp = columnMenuOptions
 
 void columnsForComponentProp
+void virtualizationForComponentProp
 void columnMenuForComponentProp

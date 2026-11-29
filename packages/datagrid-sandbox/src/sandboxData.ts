@@ -101,8 +101,8 @@ const SHARDS = ["shard-a", "shard-b", "shard-c"]
 const SOURCES = ["api", "batch", "manual", "import"]
 const OWNERS = ["team-red", "team-blue", "team-green"]
 
-export const ROW_MODE_OPTIONS = [1000, 10000, 50000, 100000, 200000] as const
-export const COLUMN_MODE_OPTIONS = [8, 16, 32, 128, 1000] as const
+export const ROW_MODE_OPTIONS = [100, 1000, 10000, 50000, 100000, 200000] as const
+export const COLUMN_MODE_OPTIONS = [8, 10, 16, 32, 128, 1000] as const
 // Keep interactive sandbox presets within the known 50k × 128 stress shape.
 export const MAX_SANDBOX_GRID_CELLS = 6_400_000
 
@@ -186,7 +186,9 @@ export function buildVueColumns(mode: "base" | "tree" | "pivot" | "worker", colu
             { key: "critical", label: "Critical", dataType: "boolean", initialState: { width: 108 }, capabilities: { sortable: true, filterable: true, editable: true } },
           ]
 
-  return appendExtraColumns(baseColumns, columnCount)
+  return columnCount < baseColumns.length
+    ? baseColumns.slice(0, columnCount)
+    : appendExtraColumns(baseColumns, columnCount)
 }
 
 export function buildCoreColumns(columnCount: number): DataGridColumnInput[] {

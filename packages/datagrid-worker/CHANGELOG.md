@@ -1,5 +1,15 @@
 # @affino/datagrid-worker
 
+## 0.7.3
+
+### Fixed
+
+- Align the packed Core dependency to 0.14.3 for the Vue 0.18 release graph.
+
+### Validation
+
+- Worker unit tests and package build passed.
+
 ## Unreleased
 
 ## 0.7.1

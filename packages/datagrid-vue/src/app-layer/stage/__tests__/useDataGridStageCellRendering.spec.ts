@@ -252,6 +252,27 @@ describe("useDataGridStageCellRendering", () => {
 
     expect(suppressedInlineEditEvent.defaultPrevented).toBe(false)
     expect(editing.value.startInlineEdit).not.toHaveBeenCalled()
+
+    const intentionalDoubleClickEvent = new MouseEvent("dblclick", { detail: 2, cancelable: true })
+    scrollingRenderApi.startInlineEditIfAllowed(dataRow, selectColumn, 0, intentionalDoubleClickEvent)
+
+    expect(intentionalDoubleClickEvent.defaultPrevented).toBe(true)
+    expect(editing.value.startInlineEdit).toHaveBeenCalledWith(
+      dataRow,
+      "stage",
+      { openOnMount: true },
+    )
+
+    vi.mocked(editing.value.startInlineEdit).mockClear()
+    const touchDoubleClickEvent = new MouseEvent("dblclick", { detail: 2, cancelable: true })
+    Object.defineProperty(touchDoubleClickEvent, "sourceCapabilities", {
+      configurable: true,
+      value: { firesTouchEvents: true },
+    })
+    scrollingRenderApi.startInlineEditIfAllowed(dataRow, selectColumn, 0, touchDoubleClickEvent)
+
+    expect(touchDoubleClickEvent.defaultPrevented).toBe(false)
+    expect(editing.value.startInlineEdit).not.toHaveBeenCalled()
     expect(resolveDataGridPerfStore()?.latest("cellRenderer")).toBeNull()
   })
 

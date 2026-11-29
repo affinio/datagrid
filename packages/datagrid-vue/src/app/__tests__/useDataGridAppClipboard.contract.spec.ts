@@ -5,6 +5,7 @@ import { useDataGridAppIntentHistory } from "../useDataGridAppIntentHistory"
 import {
   useDataGridAppClipboard,
   type DataGridAppServerClipboardOperations,
+  type DataGridClipboardPasteResult,
 } from "../useDataGridAppClipboard"
 
 type DemoRow = {
@@ -13,6 +14,12 @@ type DemoRow = {
   b: string
   c: string
 }
+
+const rowsForProjectionFixture: DemoRow[] = [
+  { rowId: "r1", a: "A1", b: "B1", c: "C1" },
+  { rowId: "r2", a: "A2", b: "B2", c: "C2" },
+  { rowId: "r3", a: "A3", b: "B3", c: "C3" },
+]
 
 type DemoRowNode =
   | { rowId: string; kind: "leaf"; data: DemoRow }
@@ -42,19 +49,22 @@ function createClipboardHarness(options: {
     endColumn: number
   }>
   selectionSnapshot?: DataGridSelectionSnapshot | null
+  selectionRange?: { startRow: number; endRow: number; startColumn: number; endColumn: number }
   serverClipboardOperations?: DataGridAppServerClipboardOperations
   rowNodes?: readonly (DemoRowNode | null)[]
   visibleColumns?: readonly unknown[]
   resolveCellValue?: () => unknown
   getProjectionRevision?: () => number
   viewportRowStart?: number
+  onPasteResult?: (result: DataGridClipboardPasteResult) => void
+  recordEditTransaction?: (beforeSnapshot: DemoRow[], afterSnapshot?: DemoRow[], label?: string) => void
 } = {}) {
   const rows = ref<DemoRow[]>([
     { rowId: "r1", a: "A1", b: "B1", c: "C1" },
     { rowId: "r2", a: "A2", b: "B2", c: "C2" },
     { rowId: "r3", a: "A3", b: "B3", c: "C3" },
   ])
-  const selectionRange = ref({
+  const selectionRange = ref(options.selectionRange ?? {
     startRow: 0,
     endRow: 1,
     startColumn: 0,
@@ -112,7 +122,7 @@ function createClipboardHarness(options: {
       lastAction.value = message
     },
     captureRowsSnapshot: () => rows.value.map(row => ({ ...row })),
-    recordEditTransaction: () => undefined,
+    recordEditTransaction: options.recordEditTransaction ?? (() => undefined),
     readCell: (row, columnKey) => String((row.data as DemoRow)[columnKey as keyof DemoRow] ?? ""),
     readClipboardCell: options.readClipboardCell,
     buildPasteSpecialMatrixFromRange: options.buildPasteSpecialMatrixFromRange,
@@ -127,6 +137,7 @@ function createClipboardHarness(options: {
     syncViewport: () => undefined,
     applyClipboardEdits: options.applyClipboardEdits,
     serverClipboardOperations: options.serverClipboardOperations,
+    onPasteResult: options.onPasteResult,
   })
 
   return {
@@ -242,7 +253,10 @@ describe("useDataGridAppClipboard contract", () => {
   })
 
   it("keeps the pasted target range selected after paste", async () => {
-    const { clipboard, currentCell, applySelectionRange, clearCellSelection } = createClipboardHarness()
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const { clipboard, currentCell, applySelectionRange, clearCellSelection } = createClipboardHarness({
+      onPasteResult: result => pasteResults.push(result),
+    })
 
     await clipboard.copySelectedCells("keyboard")
 
@@ -257,6 +271,312 @@ describe("useDataGridAppClipboard contract", () => {
       endColumn: 2,
     })
     expect(clearCellSelection).not.toHaveBeenCalled()
+    expect(pasteResults).toHaveLength(1)
+    expect(pasteResults[0]?.attemptedCount).toBe(
+      pasteResults[0]!.appliedCount + pasteResults[0]!.unchangedCount + pasteResults[0]!.rejectedCount,
+    )
+    expect(pasteResults[0]?.status).toBe("success")
+  })
+
+  it("reports unchanged clipboard targets as a no-op", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const { clipboard } = createClipboardHarness({ onPasteResult: result => pasteResults.push(result) })
+    await clipboard.copySelectedCells("keyboard")
+    await clipboard.pasteSelectedCells("keyboard")
+    expect(pasteResults).toEqual([{
+      status: "no-op",
+      attemptedCount: 4,
+      appliedCount: 0,
+      unchangedCount: 4,
+      rejectedCount: 0,
+      rejections: [],
+    }])
+  })
+
+  it("reports mixed typed paste cells with stable identities and rejection reasons", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        readText: vi.fn<() => Promise<string>>().mockResolvedValue("not-a-number\tChanged"),
+        writeText: vi.fn<(_: string) => Promise<void>>().mockResolvedValue(undefined),
+      },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      visibleColumns: [
+        { key: "a", column: { key: "a", field: "a", dataType: "number", capabilities: { editable: true } } },
+        { key: "b", column: { key: "b", field: "b", capabilities: { editable: true } } },
+      ],
+      onPasteResult: result => pasteResults.push(result),
+    })
+    try {
+      await expect(clipboard.pasteSelectedCells("keyboard")).resolves.toBe(true)
+      expect(rows.value[0]).toMatchObject({ a: "A1", b: "Changed" })
+      expect(pasteResults).toEqual([{
+        status: "partial",
+        attemptedCount: 2,
+        appliedCount: 1,
+        unchangedCount: 0,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 0 },
+          target: { rowId: "r1", columnKey: "a" },
+          reason: "invalid-value",
+        }],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("classifies unchanged plus rejected cells as partial without applying mutations", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("A1\tChanged") },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      isCellEditable: (_row, rowIndex, columnKey) => !(rowIndex === 0 && columnKey === "b"),
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "A1", b: "B1", c: "C1" })
+      expect(pasteResults).toEqual([{
+        status: "partial",
+        attemptedCount: 2,
+        appliedCount: 0,
+        unchangedCount: 1,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 1 },
+          target: { rowId: "r1", columnKey: "b" },
+          reason: "non-editable",
+        }],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("classifies an entirely rejected paste with stable target identities", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("Changed A\tChanged B") },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      isCellEditable: () => false,
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "A1", b: "B1", c: "C1" })
+      expect(pasteResults).toEqual([{
+        status: "rejected",
+        attemptedCount: 2,
+        appliedCount: 0,
+        unchangedCount: 0,
+        rejectedCount: 2,
+        rejections: [
+          { source: { row: 0, column: 0 }, target: { rowId: "r1", columnKey: "a" }, reason: "non-editable" },
+          { source: { row: 0, column: 1 }, target: { rowId: "r1", columnKey: "b" }, reason: "non-editable" },
+        ],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("reports clipped targets without fabricating target identities", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("Changed C\tOutside") },
+    })
+    const { clipboard, currentCell, rows } = createClipboardHarness({ onPasteResult: result => pasteResults.push(result) })
+
+    try {
+      currentCell.value = { rowIndex: 0, columnIndex: 2 }
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "A1", b: "B1", c: "Changed C" })
+      expect(pasteResults).toEqual([{
+        status: "partial",
+        attemptedCount: 2,
+        appliedCount: 1,
+        unchangedCount: 0,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 1 },
+          reason: "out-of-range",
+        }],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("pads ragged clipboard rows with empty cells and counts the rectangular target matrix", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("X\tY\nZ") },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      visibleColumns: [{ key: "a" }, { key: "b" }],
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value.slice(0, 2)).toEqual([
+        { rowId: "r1", a: "X", b: "Y", c: "C1" },
+        { rowId: "r2", a: "Z", b: "", c: "C2" },
+      ])
+      expect(pasteResults).toEqual([{
+        status: "success",
+        attemptedCount: 4,
+        appliedCount: 4,
+        unchangedCount: 0,
+        rejectedCount: 0,
+        rejections: [],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("reports unsupported write targets with stable target identity", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("Changed") },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      visibleColumns: [{ key: "display", column: { key: "display", valueGetter: () => "A1" } }],
+      selectionRange: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+      resolveCellValue: () => ({ status: "unavailable" }),
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "A1", b: "B1", c: "C1" })
+      expect(pasteResults).toEqual([{
+        status: "rejected",
+        attemptedCount: 1,
+        appliedCount: 0,
+        unchangedCount: 0,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 0 },
+          target: { rowId: "r1", columnKey: "display" },
+          reason: "unsupported",
+        }],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it.each([
+    { view: "sorted", targetRowId: "r3", rowNodes: [2, 0, 1] },
+    { view: "filtered", targetRowId: "r2", rowNodes: [1, 2] },
+  ])("keeps rejected paste identities stable after $view projection", async ({ targetRowId, rowNodes }) => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("not-a-number") },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      visibleColumns: [{ key: "a", column: { key: "a", dataType: "number" } }],
+      selectionRange: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+      rowNodes: rowNodes.map(index => {
+        const row = rowsForProjectionFixture[index]!
+        return { rowId: row.rowId, kind: "leaf" as const, data: row }
+      }),
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value).toEqual(rowsForProjectionFixture)
+      expect(pasteResults[0]?.rejections).toEqual([{
+        source: { row: 0, column: 0 },
+        target: { rowId: targetRowId, columnKey: "a" },
+        reason: "invalid-value",
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it("emits one zero-count no-op result for empty native clipboard input", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        readText: vi.fn<() => Promise<string>>().mockResolvedValue(""),
+        writeText: vi.fn<(_: string) => Promise<void>>().mockResolvedValue(undefined),
+      },
+    })
+    const { clipboard } = createClipboardHarness({ onPasteResult: result => pasteResults.push(result) })
+
+    try {
+      await expect(clipboard.pasteSelectedCells("keyboard")).resolves.toBe(false)
+      expect(pasteResults).toEqual([{
+        status: "no-op",
+        attemptedCount: 0,
+        appliedCount: 0,
+        unchangedCount: 0,
+        rejectedCount: 0,
+        rejections: [],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
+  it.each([
+    { kind: "unchanged" as const, payload: "A1", column: { key: "a" }, status: "no-op" as const },
+    { kind: "rejected" as const, payload: "not-a-number", column: { key: "a", column: { key: "a", dataType: "number" } }, status: "rejected" as const },
+  ])("does not record history for $kind clipboard operations", async ({ payload, column, status }) => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const recordEditTransaction = vi.fn()
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue(payload) },
+    })
+    const { clipboard, rows } = createClipboardHarness({
+      visibleColumns: [column],
+      recordEditTransaction,
+      selectionRange: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+      onPasteResult: result => pasteResults.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      if (status === "rejected") expect(recordEditTransaction).not.toHaveBeenCalled()
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "A1", b: "B1", c: "C1" })
+      expect(pasteResults[0]?.status).toBe(status)
+      expect(pasteResults[0]?.attemptedCount).toBe(1)
+      expect(pasteResults[0]?.attemptedCount).toBe(
+        pasteResults[0]!.appliedCount + pasteResults[0]!.unchangedCount + pasteResults[0]!.rejectedCount,
+      )
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
   })
 
   it("records a single edit transaction for cut-paste", async () => {
@@ -478,6 +798,126 @@ describe("useDataGridAppClipboard contract", () => {
     ])
   })
 
+  it.each([
+    {
+      kind: "fully applied",
+      payload: "after\t8",
+      expectedB: 8,
+      status: "success" as const,
+      appliedCount: 2,
+      rejectedCount: 0,
+      rejections: [],
+    },
+    {
+      kind: "partially applied",
+      payload: "after\tnot-a-number",
+      expectedB: "7",
+      status: "partial" as const,
+      appliedCount: 1,
+      rejectedCount: 1,
+      rejections: [{
+        source: { row: 0, column: 1 },
+        target: { rowId: "r1", columnKey: "b" },
+        reason: "invalid-value" as const,
+      }],
+    },
+  ])("records ordinary $kind paste as one history entry with exact undo and redo", async ({
+    payload,
+    expectedB,
+    status,
+    appliedCount,
+    rejectedCount,
+    rejections,
+  }) => {
+    const rows = ref<DemoRow[]>([{ rowId: "r1", a: "before", b: "7", c: "keep" }])
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue(payload) },
+    })
+    const range = { startRow: 0, endRow: 0, startColumn: 0, endColumn: 1 }
+    const captureSnapshot = () => ({
+      kind: "full" as const,
+      rows: rows.value.map(row => ({ rowId: row.rowId, row: { ...row } })),
+    })
+    const captureSnapshotForIds = (rowIds: readonly (string | number)[]) => ({
+      kind: "partial" as const,
+      rows: rows.value.filter(row => rowIds.includes(row.rowId))
+        .map(row => ({ rowId: row.rowId, row: { ...row } })),
+    })
+    const runtime = {
+      api: {
+        rows: {
+          getCount: () => rows.value.length,
+          get: (index: number) => {
+            const row = rows.value[index]
+            return row ? { rowId: row.rowId, kind: "leaf", data: row } : null
+          },
+          applyEdits: (updates: Array<{ rowId: string | number; data: Partial<DemoRow> }>) => {
+            rows.value = rows.value.map(row => {
+              const update = updates.find(item => item.rowId === row.rowId)
+              return update ? { ...row, ...update.data } : row
+            })
+          },
+        },
+      },
+      getBodyRowAtIndex: (index: number) => {
+        const row = rows.value[index]
+        return row ? { rowId: row.rowId, kind: "leaf", data: row } : null
+      },
+      resolveBodyRowIndexById: (rowId: string | number) => rows.value.findIndex(row => row.rowId === rowId),
+    }
+    const history = useDataGridAppIntentHistory<DemoRow>({
+      runtime: runtime as never,
+      cloneRowData: row => ({ ...row }),
+      syncViewport: vi.fn(),
+    })
+    const results: DataGridClipboardPasteResult[] = []
+    const clipboard = useDataGridAppClipboard<DemoRow, {
+      kind: "full" | "partial"
+      rows: Array<{ rowId: string | number; row: DemoRow }>
+    }>({
+      mode: ref("base"),
+      runtime: runtime as never,
+      totalRows: ref(1),
+      visibleColumns: ref([
+        { key: "a" },
+        { key: "b", column: { key: "b", dataType: "number" } },
+      ] as never),
+      viewportRowStart: ref(0),
+      resolveSelectionRange: () => range,
+      resolveCurrentCellCoord: () => ({ rowIndex: 0, columnIndex: 0 }),
+      applySelectionRange: () => undefined,
+      clearCellSelection: () => undefined,
+      captureRowsSnapshot: captureSnapshot,
+      captureRowsSnapshotForRowIds: captureSnapshotForIds,
+      recordEditTransaction: (before, after, label) => history.recordIntentTransaction(
+        { intent: "paste", label: label ?? "Paste" }, before, after,
+      ),
+      readCell: (row, columnKey) => String((row.data as DemoRow)[columnKey as keyof DemoRow] ?? ""),
+      isCellEditable: () => true,
+      syncViewport: () => undefined,
+      onPasteResult: result => results.push(result),
+    })
+
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value).toEqual([{ rowId: "r1", a: "after", b: expectedB, c: "keep" }])
+      expect(results[0]).toMatchObject({ status, attemptedCount: 2, appliedCount, rejectedCount })
+      expect(results[0]?.rejections).toEqual(rejections)
+      for (let attempt = 0; attempt < 5 && !history.canUndo.value; attempt += 1) {
+        await new Promise<void>(resolve => setTimeout(resolve, 0))
+      }
+      expect(history.canUndo.value).toBe(true)
+      await history.runHistoryAction("undo")
+      expect(rows.value).toEqual([{ rowId: "r1", a: "before", b: "7", c: "keep" }])
+      await history.runHistoryAction("redo")
+      expect(rows.value).toEqual([{ rowId: "r1", a: "after", b: expectedB, c: "keep" }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
+  })
+
   it("captures history only for affected row ids during paste", async () => {
     const rows = ref<DemoRow[]>([
       { rowId: "r1", a: "A1", b: "B1", c: "C1" },
@@ -558,7 +998,7 @@ describe("useDataGridAppClipboard contract", () => {
     }
   })
 
-  it("records partial fill snapshots for the edited row ids", async () => {
+  it("does not record history for unchanged clipboard targets", async () => {
     const rows = ref<DemoRow[]>([
       { rowId: "r1", a: "A1", b: "B1", c: "C1" },
       { rowId: "r2", a: "A2", b: "B2", c: "C2" },
@@ -634,24 +1074,7 @@ describe("useDataGridAppClipboard contract", () => {
       ],
     )
 
-    expect(recordEditTransaction).toHaveBeenCalledTimes(1)
-    expect(recordEditTransaction).toHaveBeenCalledWith(
-      {
-        kind: "partial",
-        rows: [
-          { rowId: "r1", row: { rowId: "r1", a: "A1", b: "B1", c: "C1" } },
-          { rowId: "r2", row: { rowId: "r2", a: "A2", b: "B2", c: "C2" } },
-        ],
-      },
-      {
-        kind: "partial",
-        rows: [
-          { rowId: "r1", row: { rowId: "r1", a: "A1", b: "B1", c: "C1" } },
-          { rowId: "r2", row: { rowId: "r2", a: "A2", b: "B2", c: "C2" } },
-        ],
-      },
-      undefined,
-    )
+    expect(recordEditTransaction).not.toHaveBeenCalled()
   })
 
   it("tracks pending clipboard visuals for each committed selection range", async () => {
@@ -884,41 +1307,73 @@ describe("useDataGridAppClipboard contract", () => {
   })
 
   it("reports blocked cells when applying clipboard edits", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("X\tY") },
+    })
     const { clipboard, rows, lastAction } = createClipboardHarness({
       isCellEditable: (_row, rowIndex, columnKey) => !(rowIndex === 0 && columnKey === "b"),
+      onPasteResult: result => pasteResults.push(result),
     })
 
-    const applied = await clipboard.applyClipboardEdits({
-      startRow: 0,
-      endRow: 0,
-      startColumn: 0,
-      endColumn: 1,
-    }, [["X", "Y"]])
-
-    expect(applied).toBe(1)
-    expect(rows.value[0]).toEqual({ rowId: "r1", a: "X", b: "B1", c: "C1" })
-    expect(lastAction.value).toBe("Pasted 1/2 cells; 1 blocked")
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "X", b: "B1", c: "C1" })
+      expect(lastAction.value).toBe("Pasted 1/2 cells; 1 blocked")
+      expect(pasteResults).toEqual([{
+        status: "partial",
+        attemptedCount: 2,
+        appliedCount: 1,
+        unchangedCount: 0,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 1 },
+          target: { rowId: "r1", columnKey: "b" },
+          reason: "non-editable",
+        }],
+      }])
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
   })
 
   it("reports invalid typed paste drafts without mutating the target cell", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
+    const originalClipboard = navigator.clipboard
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { readText: vi.fn<() => Promise<string>>().mockResolvedValue("X\tnot-a-number") },
+    })
     const { clipboard, rows, lastAction } = createClipboardHarness({
       visibleColumns: [
         { key: "a" },
         { key: "b", column: { key: "b", dataType: "number" } },
         { key: "c" },
       ],
+      onPasteResult: result => pasteResults.push(result),
     })
 
-    const applied = await clipboard.applyClipboardEdits({
-      startRow: 0,
-      endRow: 0,
-      startColumn: 0,
-      endColumn: 1,
-    }, [["X", "not-a-number"]])
-
-    expect(applied).toBe(1)
-    expect(rows.value[0]).toEqual({ rowId: "r1", a: "X", b: "B1", c: "C1" })
-    expect(lastAction.value).toBe("Pasted 1/2 cells; 1 invalid")
+    try {
+      await clipboard.pasteSelectedCells("keyboard")
+      expect(rows.value[0]).toEqual({ rowId: "r1", a: "X", b: "B1", c: "C1" })
+      expect(lastAction.value).toBe("Pasted 1/2 cells; 1 invalid")
+      expect(pasteResults[0]).toMatchObject({
+        status: "partial",
+        attemptedCount: 2,
+        appliedCount: 1,
+        unchangedCount: 0,
+        rejectedCount: 1,
+        rejections: [{
+          source: { row: 0, column: 1 },
+          target: { rowId: "r1", columnKey: "b" },
+          reason: "invalid-value",
+        }],
+      })
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: originalClipboard })
+    }
   })
 
   it("validates typed clipboard drafts across currency, percent, and select cells", async () => {
@@ -1251,6 +1706,7 @@ describe("useDataGridAppClipboard contract", () => {
   })
 
   it("delegates virtual paste targets to the configured server clipboard handler", async () => {
+    const pasteResults: DataGridClipboardPasteResult[] = []
     const paste = vi.fn(async (_request: Parameters<NonNullable<DataGridAppServerClipboardOperations["paste"]>>[0]) => ({
       ok: true,
       message: "Server pasted 3 cells",
@@ -1264,6 +1720,7 @@ describe("useDataGridAppClipboard contract", () => {
         missingIntervals: [{ startRow: 1, endRow: 2 }],
       }),
       serverClipboardOperations: { paste },
+      onPasteResult: result => pasteResults.push(result),
     })
     const readText = vi.fn<() => Promise<string>>().mockResolvedValue("X")
     const originalClipboard = navigator.clipboard
@@ -1296,6 +1753,7 @@ describe("useDataGridAppClipboard contract", () => {
         matrix: [["X"]],
       }))
       expect(lastAction.value).toBe("Server pasted 3 cells")
+      expect(pasteResults).toEqual([])
       expect(rows.value).toEqual([
         { rowId: "r1", a: "A1", b: "B1", c: "C1" },
         { rowId: "r2", a: "A2", b: "B2", c: "C2" },

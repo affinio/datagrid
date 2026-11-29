@@ -49,6 +49,7 @@ import {
   useDataGridAppRowSelection,
   useDataGridAppSelection,
 } from "@affino/datagrid-vue/app"
+import type { DataGridClipboardPasteResult } from "./dataGridClipboardPasteResult"
 import { useDataGridAppColumnSelection } from "./useDataGridAppColumnSelection"
 import {
   defineDataGridStructuralRowActionHandler,
@@ -975,6 +976,7 @@ export type DataGridProps<TRow = unknown> = Omit<
   | "cellClass"
   | "cellStyle"
   | "isCellEditable"
+  | "virtualization"
 > & {
   rows?: readonly (TRow | DataGridRowNodeInput<TRow>)[]
   rowModel?: DataGridRowModel<TRow> | undefined
@@ -991,6 +993,7 @@ export type DataGridProps<TRow = unknown> = Omit<
   cellClass?: DataGridCellClassResolver<TRow> | undefined
   cellStyle?: DataGridCellStyleResolver<TRow> | undefined
   isCellEditable?: DataGridCellEditablePredicate<TRow> | undefined
+  virtualization?: DataGridVirtualizationProp | undefined
 }
 
 export interface DataGridServerSelectionSummaryOptions {
@@ -1046,6 +1049,8 @@ export interface DataGridRowsEditedEvent<TRow = unknown> {
   edits: readonly { rowId: DataGridRowId; oldData: TRow; newData: TRow; patch: Partial<TRow> }[]
 }
 
+export type DataGridClipboardPasteResultEvent = DataGridClipboardPasteResult
+
 const DataGridRuntimeComponent = defineComponent({
   name: "DataGrid",
   inheritAttrs: false,
@@ -1053,6 +1058,7 @@ const DataGridRuntimeComponent = defineComponent({
   emits: {
     "cell-change": (_payload: unknown) => true,
     "data-change": (_payload: DataGridRowsEditedEvent<Record<string, unknown>>) => true,
+    "clipboard-paste-result": (_payload: DataGridClipboardPasteResultEvent) => true,
     "cell-edit": (_payload: DataGridCellEditEvent<Record<string, unknown>>) => true,
     "selection-change": (_payload: DataGridApiSelectionChangedEvent) => true,
     "row-selection-change": (_payload: DataGridApiRowSelectionChangedEvent) => true,
@@ -1529,6 +1535,10 @@ const DataGridRuntimeComponent = defineComponent({
 
     const handleDataChange = (payload: DataGridRowsEditedEvent<Record<string, unknown>>): void => {
       emit("data-change", payload)
+    }
+
+    const handleClipboardPasteResult = (result: DataGridClipboardPasteResult): void => {
+      emit("clipboard-paste-result", result)
     }
 
     const handleSelectionChange = (payload: DataGridApiSelectionChangedEvent): void => {
@@ -2060,6 +2070,7 @@ const DataGridRuntimeComponent = defineComponent({
           },
           onCellEdit: handleCellEdit,
           reportFillWarning: props.reportFillWarning,
+          reportClipboardPasteResult: handleClipboardPasteResult,
           reportCenterPaneDiagnostics: props.reportCenterPaneDiagnostics,
           reportFillPlumbingState: props.reportFillPlumbingState,
           reportFillPlumbingDetail: props.reportFillPlumbingDetail,
@@ -2139,6 +2150,7 @@ const DataGridRuntimeComponent = defineComponent({
                   },
                   onCellEdit: handleCellEdit,
                   reportFillWarning: props.reportFillWarning,
+                  reportClipboardPasteResult: handleClipboardPasteResult,
                   reportCenterPaneDiagnostics: props.reportCenterPaneDiagnostics,
                   reportFillPlumbingState: props.reportFillPlumbingState,
                   reportFillPlumbingDetail: props.reportFillPlumbingDetail,

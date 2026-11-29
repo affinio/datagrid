@@ -22,6 +22,25 @@ export type DataGridAppPendingClipboardEdge = "top" | "right" | "bottom" | "left
 export type DataGridAppPasteMode = "default" | "values"
 export type DataGridAppClipboardPasteStatus = "idle" | "pending" | "rejected"
 
+export type DataGridClipboardPasteResultStatus = "success" | "partial" | "rejected" | "no-op"
+export type DataGridClipboardPasteRejectionReason = "invalid-value" | "non-editable" | "out-of-range" | "unsupported"
+
+export interface DataGridClipboardPasteRejection {
+  source: { row: number; column: number }
+  target?: { rowId: string | number; columnKey: string }
+  reason: DataGridClipboardPasteRejectionReason
+}
+
+/** Cell-level result for one clipboard paste. Counts always sum to attemptedCount. */
+export interface DataGridClipboardPasteResult {
+  status: DataGridClipboardPasteResultStatus
+  attemptedCount: number
+  appliedCount: number
+  unchangedCount: number
+  rejectedCount: number
+  rejections: readonly DataGridClipboardPasteRejection[]
+}
+
 export interface DataGridAppPasteOptions {
   mode?: DataGridAppPasteMode
 }
@@ -73,6 +92,8 @@ interface DataGridClipboardEditSummary {
   blockedCells: number
   invalidCells: number
   skippedCells: number
+  unchangedCells: number
+  rejections: DataGridClipboardPasteRejection[]
 }
 
 export interface UseDataGridAppClipboardOptions<TRow, TSnapshot> {
@@ -116,6 +137,7 @@ export interface UseDataGridAppClipboardOptions<TRow, TSnapshot> {
     range: DataGridCopyRange,
     mode: Exclude<DataGridAppPasteMode, "default">,
   ) => string[][]
+  onPasteResult?: (result: DataGridClipboardPasteResult) => void
 }
 
 export interface UseDataGridAppClipboardResult {
@@ -163,6 +185,8 @@ function createClipboardEditSummary(): DataGridClipboardEditSummary {
     blockedCells: 0,
     invalidCells: 0,
     skippedCells: 0,
+    unchangedCells: 0,
+    rejections: [],
   }
 }
 
@@ -176,6 +200,8 @@ function mergeClipboardEditSummaries(
     merged.blockedCells += summary.blockedCells
     merged.invalidCells += summary.invalidCells
     merged.skippedCells += summary.skippedCells
+    merged.unchangedCells += summary.unchangedCells
+    merged.rejections.push(...summary.rejections)
   }
   return merged
 }
@@ -218,6 +244,17 @@ function formatClipboardEditSummary(summary: DataGridClipboardEditSummary): stri
     details.push(`${summary.skippedCells} skipped`)
   }
   return `Pasted ${summary.appliedCells}/${summary.targetCells} cells; ${details.join(", ")}`
+}
+
+function toClipboardPasteResult(summary: DataGridClipboardEditSummary): DataGridClipboardPasteResult {
+  const rejectedCount = summary.rejections.length
+  const appliedCount = summary.appliedCells
+  const unchangedCount = summary.unchangedCells
+  const attemptedCount = appliedCount + unchangedCount + rejectedCount
+  const status: DataGridClipboardPasteResultStatus = rejectedCount === 0
+    ? appliedCount > 0 ? "success" : "no-op"
+    : appliedCount + unchangedCount > 0 ? "partial" : "rejected"
+  return { status, attemptedCount, appliedCount, unchangedCount, rejectedCount, rejections: summary.rejections }
 }
 
 function resolveClipboardRangeColumnKeys(
@@ -370,6 +407,7 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
   const pendingClipboardRange = ref<DataGridCopyRange | null>(null)
   const pendingClipboardRanges = ref<readonly DataGridCopyRange[]>([])
   let nextClipboardPasteOperationId = 0
+  let pasteCollectionCache: Map<string, { matrix: string[][]; collection: ReturnType<typeof collectClipboardEdits> }> | null = null
   const clipboardPasteState = ref<DataGridAppClipboardPasteState>({
     status: "idle",
     operationId: null,
@@ -506,6 +544,11 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
     if (!normalized) {
       return { normalizedRange: null, updates: [], summary }
     }
+    const cacheKey = `${normalized.startRow}:${normalized.endRow}:${normalized.startColumn}:${normalized.endColumn}`
+    const cached = pasteCollectionCache?.get(cacheKey)
+    if (cached?.matrix === matrix) {
+      return cached.collection
+    }
     summary.targetCells = countClipboardRangeCells(normalized)
     const matrixHeight = Math.max(1, matrix.length)
     const matrixWidth = Math.max(1, matrix[0]?.length ?? 1)
@@ -515,16 +558,27 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
       const row = options.ensureEditableRowAtIndex?.(rowIndex) ?? getBodyRowAtIndex(rowIndex)
       if (!row || row.rowId == null || row.kind === "group") {
         summary.blockedCells += targetColumnCount
+        for (let columnOffset = 0; columnOffset < targetColumnCount; columnOffset += 1) {
+          summary.rejections.push({
+            source: { row: (rowIndex - normalized.startRow) % matrixHeight, column: columnOffset % matrixWidth },
+            reason: "unsupported",
+          })
+        }
         continue
       }
       for (let columnIndex = normalized.startColumn; columnIndex <= normalized.endColumn; columnIndex += 1) {
+        const rowOffset = rowIndex - normalized.startRow
+        const columnOffset = columnIndex - normalized.startColumn
+        const source = { row: rowOffset % matrixHeight, column: columnOffset % matrixWidth }
         const columnKey = options.visibleColumns.value[columnIndex]?.key
         if (!columnKey) {
           summary.skippedCells += 1
+          summary.rejections.push({ source, reason: "out-of-range" })
           continue
         }
         if (!options.isCellEditable(row, rowIndex, columnKey, columnIndex)) {
           summary.blockedCells += 1
+          summary.rejections.push({ source, target: { rowId: row.rowId, columnKey }, reason: "non-editable" })
           continue
         }
         const column = options.visibleColumns.value[columnIndex]
@@ -532,9 +586,7 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
           summary.skippedCells += 1
           continue
         }
-        const rowOffset = rowIndex - normalized.startRow
-        const columnOffset = columnIndex - normalized.startColumn
-        const value = matrix[rowOffset % matrixHeight]?.[columnOffset % matrixWidth] ?? ""
+        const value = matrix[source.row]?.[source.column] ?? ""
         const valueResolution = options.runtime.api.cells?.resolveValue?.({
           rowId: row.rowId,
           columnKey,
@@ -549,6 +601,7 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
             : { kind: "row-patch" as const, key: typeof column.column?.field === "string" && column.column.field.length > 0 ? column.column.field : columnKey }
         if (writeTarget?.kind !== "row-patch") {
           summary.blockedCells += 1
+          summary.rejections.push({ source, target: { rowId: row.rowId, columnKey }, reason: "unsupported" })
           continue
         }
         const validation = validateDataGridCellDraftValue({
@@ -558,6 +611,12 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
         })
         if (!validation.valid) {
           summary.invalidCells += 1
+          summary.rejections.push({ source, target: { rowId: row.rowId, columnKey }, reason: "invalid-value" })
+          continue
+        }
+        const currentValue = (row.data as Record<string, unknown>)[writeTarget.key]
+        if (Object.is(currentValue, validation.value) || (currentValue == null && validation.value === "")) {
+          summary.unchangedCells += 1
           continue
         }
         const current = editsByRowId.get(row.rowId) ?? {}
@@ -566,7 +625,7 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
         summary.appliedCells += 1
       }
     }
-    return {
+    const collection = {
       normalizedRange: normalized,
       updates: Array.from(editsByRowId.entries(), ([rowId, data]) => ({
         rowId,
@@ -574,6 +633,8 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
       })),
       summary,
     }
+    pasteCollectionCache?.set(cacheKey, { matrix, collection })
+    return collection
   }
 
   const customApplyClipboardEdits = options.applyClipboardEdits
@@ -1004,6 +1065,9 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
       return false
     }
     let rejected = false
+    let pasteResult = toClipboardPasteResult(createClipboardEditSummary())
+    let hasAuthoritativePasteResult = customApplyClipboardEdits == null
+    pasteCollectionCache = new Map()
     try {
       let matrix: string[][] = []
 
@@ -1040,10 +1104,12 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
       ))
       const virtualTargetGuard = virtualTargetGuards.find(guard => guard.blocked)
       if (virtualTargetGuard) {
+        hasAuthoritativePasteResult = false
         options.setLastAction?.(virtualTargetGuard.message ?? "Paste target cannot be updated.")
         return false
       }
       if (virtualTargetGuards.some(guard => guard.mode === "server")) {
+        hasAuthoritativePasteResult = false
         const delegate = options.serverClipboardOperations?.paste
         if (!delegate) {
           options.setLastAction?.("Paste target requires a server operation. Server paste delegation is not configured.")
@@ -1071,6 +1137,23 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
         options.setLastAction?.(result.message ?? "Server pasted selected range")
         void trigger
         return true
+      }
+      if (hasAuthoritativePasteResult) {
+        const pasteSummary = mergeClipboardEditSummaries(
+          normalizeClipboardRanges(targetRanges).map(range => collectClipboardEdits(range, matrix).summary),
+        )
+        if (matrixHeight > 1 || matrixWidth > 1) {
+          for (let sourceRow = 0; sourceRow < matrixHeight; sourceRow += 1) {
+            for (let sourceColumn = 0; sourceColumn < matrixWidth; sourceColumn += 1) {
+              const targetRow = activeCoord.rowIndex + sourceRow
+              const targetColumn = activeCoord.columnIndex + sourceColumn
+              if (targetRow >= options.totalRows.value || targetColumn >= options.visibleColumns.value.length) {
+                pasteSummary.rejections.push({ source: { row: sourceRow, column: sourceColumn }, reason: "out-of-range" })
+              }
+            }
+          }
+        }
+        pasteResult = toClipboardPasteResult(pasteSummary)
       }
       const groupTargetRange = targetRanges.find(range => resolveGroupRowIndexInRange(getBodyRowAtIndex, range) != null)
       if (groupTargetRange) {
@@ -1153,6 +1236,10 @@ export function useDataGridAppClipboard<TRow, TSnapshot>(
       if (!rejected) {
         completeClipboardPasteOperation(operationId)
       }
+      if (hasAuthoritativePasteResult) {
+        options.onPasteResult?.(pasteResult)
+      }
+      pasteCollectionCache = null
     }
   }
 

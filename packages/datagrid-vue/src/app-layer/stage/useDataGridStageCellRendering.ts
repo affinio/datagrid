@@ -16,6 +16,7 @@ import {
   resolveDataGridPerfNow,
 } from "../perf/dataGridPerfTrace"
 import { isDataGridPlaceholderSurfaceRow } from "./useDataGridTableStagePlaceholderRows"
+import { isTouchGeneratedMouseEvent } from "./dataGridMouseEventGuards"
 import type { DataGridAuthoredRendererPolicy } from "../config/dataGridRendererPolicy"
 import { createDataGridDeferredRendererQueue } from "./dataGridDeferredRendererQueue"
 import type {
@@ -614,8 +615,11 @@ export function useDataGridStageCellRendering(
     event?: MouseEvent,
   ): void {
     const columnIndex = options.columnIndexByKey(column.key)
+    const intentionalDesktopDoubleClick = event?.type === "dblclick"
+      && event.detail === 2
+      && !isTouchGeneratedMouseEvent(event)
     if (
-      options.suppressInlineEditStart?.value === true
+      (options.suppressInlineEditStart?.value === true && !intentionalDesktopDoubleClick)
       || rowOffset < 0
       || !options.isCellEditableSafe(row, rowOffset, column, columnIndex)
     ) {

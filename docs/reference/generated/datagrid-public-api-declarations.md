@@ -12,8 +12,8 @@ Source package: `packages/datagrid-core`
 
 | Entrypoint | Tier | Declaration | Files in declaration graph |
 | --- | --- | --- | ---: |
-| `.` | stable | `packages/datagrid-core/dist/src/index.d.ts` | 125 |
-| `./advanced` | advanced | `packages/datagrid-core/dist/src/advanced.d.ts` | 125 |
+| `.` | stable | `packages/datagrid-core/dist/src/index.d.ts` | 128 |
+| `./advanced` | advanced | `packages/datagrid-core/dist/src/advanced.d.ts` | 126 |
 | `./advanced-client-row-model` | advanced | `packages/datagrid-core/dist/src/advanced-client-row-model.d.ts` | 29 |
 | `./client-row-projection` | advanced | `packages/datagrid-core/dist/src/client-row-projection.d.ts` | 15 |
 | `./client-row-projection/aggregate` | advanced | `packages/datagrid-core/dist/src/client-row-projection/aggregate.d.ts` | 14 |
@@ -21,13 +21,13 @@ Source package: `packages/datagrid-core`
 | `./client-row-projection/comparator-registry` | advanced | `packages/datagrid-core/dist/src/client-row-projection/comparator-registry.d.ts` | 7 |
 | `./client-row-projection/filter` | advanced | `packages/datagrid-core/dist/src/client-row-projection/filter.d.ts` | 10 |
 | `./client-row-projection/group` | advanced | `packages/datagrid-core/dist/src/client-row-projection/group.d.ts` | 14 |
-| `./client-row-projection/model` | advanced | `packages/datagrid-core/dist/src/client-row-projection/model.d.ts` | 126 |
+| `./client-row-projection/model` | advanced | `packages/datagrid-core/dist/src/client-row-projection/model.d.ts` | 129 |
 | `./client-row-projection/pagination` | advanced | `packages/datagrid-core/dist/src/client-row-projection/pagination.d.ts` | 10 |
 | `./client-row-projection/pivot` | advanced | `packages/datagrid-core/dist/src/client-row-projection/pivot.d.ts` | 9 |
 | `./client-row-projection/sort` | advanced | `packages/datagrid-core/dist/src/client-row-projection/sort.d.ts` | 10 |
 | `./client-row-projection/sort-cache` | advanced | `packages/datagrid-core/dist/src/client-row-projection/sort-cache.d.ts` | 2 |
 | `./client-row-projection/visible` | advanced | `packages/datagrid-core/dist/src/client-row-projection/visible.d.ts` | 10 |
-| `./client-row-store` | stable | `packages/datagrid-core/dist/src/client-row-store.d.ts` | 125 |
+| `./client-row-store` | stable | `packages/datagrid-core/dist/src/client-row-store.d.ts` | 128 |
 | `./internal` | internal | `packages/datagrid-core/dist/src/internal.d.ts` | 9 |
 
 ### .
@@ -36,7 +36,7 @@ Entrypoint exports:
 
 - `export * from "./public.js"`
 
-Declaration graph hash: `dd3061a0be2bf48624129914fc329dcc05298abbb8af4fdc058b0c3127cbaf19`
+Declaration graph hash: `58195ce7f78f51011f0fa3238aed5752a249efee59e8bc2fb2e9b6e480bd3629`
 
 ### ./advanced
 
@@ -45,18 +45,19 @@ Entrypoint exports:
 - `export type { DataGridAdvancedEventMap, DataGridAdvancedEventName, DataGridEventAffectedRange, DataGridEventEnvelope, DataGridEventPhase, DataGridEventSource, DataGridEventTier, DataGridInternalEventMap, DataGridInternalEventName, DataGridStableEventMap, DataGridStableEventName, } from "./protocol/index.js"`
 - `export { DATAGRID_EVENT_TIERS, DATAGRID_EVENT_TIER_ENTRYPOINTS, createDataGridEventEnvelope, isDataGridEventTier, } from "./protocol/index.js"`
 - `export { DATA_GRID_VIRTUAL_SELECTION_MAX_SCAN_ROWS, buildDataGridSelectionProjectionIdentity, canDataGridOperationDelegateToServer, collectDataGridSelectionLoadedCoverage, createDataGridVirtualSelectionMetadata, doesDataGridOperationRequireMaterializedValues, evaluateDataGridVirtualSelectionOperation, getDataGridSelectionMissingRowIntervals, getDataGridSelectionVisibleRowOverlap, isDataGridSelectionRangeFullyLoaded, markDataGridVirtualSelectionProjectionStale, normalizeDataGridSelectionRangeLike, type CollectDataGridSelectionLoadedCoverageOptions, type CreateDataGridVirtualSelectionMetadataOptions, type DataGridNormalizedSelectionRange, type DataGridSelectionLoadedCoverage, type DataGridSelectionLoadedRowId, type DataGridSelectionMissingRowInterval, type DataGridSelectionProjectionIdentity, type DataGridSelectionRangeLike, type DataGridVirtualSelectionMetadata, type DataGridVirtualSelectionOperation, type DataGridVirtualSelectionOperationDecision, type DataGridVirtualSelectionServerCapabilities, } from "./selection/virtualSelection.js"`
+- `export { DEFAULT_TABLE_VIRTUALIZATION_CONSTANTS, type AxisVirtualizationConstants, type TableVirtualizationConstants, type ViewportFrameBudget, } from "./viewport/dataGridViewportConstants.js"`
 - `export { applyGroupSelectionPolicy, clampGridSelectionPoint, clampSelectionArea, createGridSelectionContextFromFlattenedRows, createGridSelectionRange, createGridSelectionRangeFromInput, normalizeGridSelectionRange, type GridSelectionFlattenedRow, type GridSelectionContext, type GridSelectionPoint, type GridSelectionPointLike, type GridSelectionRange, type GridSelectionRangeInput, type GridSelectionGroupPolicyOptions, } from "./selection/selectionState.js"`
 - `export { createAdvancedClientRowModel, type AdvancedClientRowModel, type CreateAdvancedClientRowModelOptions, } from "./advanced-client-row-model.js"`
 - `export { createDataGridA11yStateMachine, type CreateDataGridA11yStateMachineOptions, type DataGridA11yCellAriaState, type DataGridA11yFocusCell, type DataGridA11yGridAriaState, type DataGridA11yKeyboardCommand, type DataGridA11yKeyCommandKey, type DataGridA11ySnapshot, type DataGridA11yStateListener, type DataGridA11yStateMachine, } from "./a11y/index.js"`
 - `export { createDataGridAdapterRuntime, resolveDataGridAdapterEventName, type DataGridAdapterKind, type DataGridKebabHostEventName, type DataGridAdapterEventNameByKind, type DataGridAdapterRuntimePluginContext, type DataGridAdapterDispatchPayload, type CreateDataGridAdapterRuntimeOptions, type DataGridAdapterRuntime, } from "./adapters/adapterRuntimeProtocol.js"`
 - `export { createDataGridRuntime, isHostEventName as isDataGridHostEventName, HOST_EVENT_NAME_MAP, type DataGridRuntime, type DataGridRuntimeOptions, type DataGridHostEventName, type DataGridHostEventArgs, type DataGridHostEventMap, type DataGridRuntimeBasePluginEventMap, type DataGridRuntimePluginEventMap, type DataGridRuntimeInternalEventMap, type DataGridRuntimeInternalEventName, } from "./runtime/dataGridRuntime.js"`
-- `export { createDataGridTransactionService, type DataGridTransactionAffectedRange, type DataGridTransactionCommand, type DataGridTransactionMeta, type DataGridTransactionInput, type DataGridTransactionSnapshot, type DataGridTransactionPendingBatchSnapshot, type DataGridTransactionExecutionContext, type DataGridTransactionDirection, type DataGridTransactionExecutor, type DataGridTransactionService, type DataGridTransactionServiceHooks, type DataGridTransactionAppliedEvent, type DataGridTransactionRolledBackEvent, type DataGridTransactionHistoryEvent, type DataGridTransactionEventEntry, type DataGridTransactionListener, type CreateDataGridTransactionServiceOptions, } from "./core/transactionService.js"`
+- `export { createDataGridTransactionService, DataGridTransactionBatchCommitError, type DataGridTransactionBatchCommitFailure, type DataGridTransactionAffectedRange, type DataGridTransactionCommand, type DataGridTransactionMeta, type DataGridTransactionInput, type DataGridTransactionSnapshot, type DataGridTransactionPendingBatchSnapshot, type DataGridTransactionExecutionContext, type DataGridTransactionDirection, type DataGridTransactionExecutor, type DataGridTransactionService, type DataGridTransactionServiceHooks, type DataGridTransactionAppliedEvent, type DataGridTransactionRolledBackEvent, type DataGridTransactionHistoryEvent, type DataGridTransactionEventEntry, type DataGridTransactionListener, type CreateDataGridTransactionServiceOptions, } from "./core/transactionService.js"`
 - `export { createDataGridViewportController, type DataGridViewportController, type DataGridViewportControllerOptions, type DataGridViewportImperativeCallbacks, type DataGridViewportRuntimeOverrides, type DataGridVirtualWindowSnapshot, type ViewportMetricsSnapshot as DataGridViewportMetricsSnapshot, type ViewportIntegrationSnapshot as DataGridViewportIntegrationSnapshot, type ViewportSyncTargets as DataGridViewportSyncTargets, type ViewportSyncState as DataGridViewportSyncState, type DataGridViewportState, type RowPoolItem as DataGridRowPoolItem, type ImperativeWindowUpdatePayload as DataGridImperativeWindowUpdatePayload, type ImperativeColumnUpdatePayload as DataGridImperativeColumnUpdatePayload, type ImperativeRowUpdatePayload as DataGridImperativeRowUpdatePayload, type ImperativeScrollSyncPayload as DataGridImperativeScrollSyncPayload, } from "./viewport/dataGridViewportController.js"`
 - `export { createDataGridViewportCoreService, type CreateDataGridViewportCoreServiceOptions, } from "./viewport/dataGridViewportCoreService.js"`
 - `export { createDataSourceBackedRowModel, createDataGridAggregationRegistry, createDataGridComparatorRegistry, compareDataGridValues, type CreateDataSourceBackedRowModelOptions, type DataSourceBackedRowModel, type DataGridExternalRowUpdate, type DataGridExternalRowUpdateOptions, type DataGridDataSource, type DataGridDataSourceBackpressureDiagnostics, type DataGridDataSourceColumnHistogramRequest, type DataGridDataSourceSelectionSummaryColumn, type DataGridDataSourceSelectionSummaryRange, type DataGridDataSourceSelectionSummaryRequest, type DataGridDataSourceSelectionSummaryResult, type DataGridDataSourceInvalidation, type DataGridDataSourceCellRange, type DataGridDataSourceClipboardFormat, type DataGridDataSourceOperationKind, type DataGridDataSourceOperationRejection, type DataGridDataSourceOperationRequest, type DataGridDataSourceOperationResult, type DataGridDataSourceOperationStatus, type DataGridDataSourcePaginationPullContext, type DataGridDataSourcePullPriority, type DataGridDataSourcePivotPullContext, type DataGridDataSourcePullReason, type DataGridDataSourcePullRequest, type DataGridDataSourcePullResult, type DataGridServerPivotRowIdInput, type DataGridServerPivotRowRole, type DataGridComparatorNullsPolicy, type DataGridComparatorPolicy, type DataGridComparatorPolicyKind, type DataGridComparator, type DataGridComparatorContext, type DataGridComparatorDefinition, type DataGridComparatorRegistry, type DataGridComparatorRegistryInput, type DataGridAggregationDefinition, type DataGridAggregationRegistry, type DataGridAggregationRegistryInput, type DataGridDataSourceTreePullContext, type DataGridDataSourceTreePullOperation, type DataGridDataSourceTreePullScope, type DataGridDataSourcePushEvent, type DataGridDataSourcePushInvalidateEvent, type DataGridDataSourcePushListener, type DataGridDataSourcePushRemoveEvent, type DataGridDataSourcePushUpsertEvent, type DataGridDataSourceRowEntry, createDataGridServerPivotRowId, } from "./models/index.js"`
 - `export { transformDataGridPublicProtocolSource, type DataGridCodemodResult, } from "./protocol/index.js"`
 
-Declaration graph hash: `8f162f84e7c2d1aecb46abbb1614a69669ad4363cdd157718cf809e211f09c5d`
+Declaration graph hash: `9b29daf34c102c573fe948c16bd539c65a18198a23c39346bc4f2d5dc9b2284d`
 
 ### ./advanced-client-row-model
 
@@ -64,7 +65,7 @@ Entrypoint exports:
 
 - `export { createAdvancedClientRowModel, type ClientRowModel as AdvancedClientRowModel, type CreateAdvancedClientRowModelOptions, type DataGridClientRowPatch, type DataGridClientRowPatchOptions, type DataGridClientRowReorderInput, type DataGridClientRowModelDerivedCacheDiagnostics, } from "./models/clientRowModel.js"`
 
-Declaration graph hash: `47b7284dfa18e0ce4382a364492abd002b1a8cb3002c4d550490f70fe21c398c`
+Declaration graph hash: `45bfd3447f24b328471fe37f433bffc2803829fab8588e2bbeaa2bfc8e60973f`
 
 ### ./client-row-projection
 
@@ -75,7 +76,7 @@ Entrypoint exports:
 - `export { createClientRowProjectionEngine, type CreateClientRowProjectionEngineOptions, type DataGridClientProjectionEngine, type DataGridClientProjectionFinalizeMeta, type DataGridClientProjectionRecomputeOptions, type DataGridClientProjectionRequestOptions, type DataGridClientProjectionStageHandlers, type DataGridClientProjectionStage, type DataGridClientProjectionFilterStageResult, type DataGridClientProjectionFilterStageContext, type DataGridClientProjectionGroupStageContext, type DataGridClientProjectionStageContext, } from "./models/projection/clientRowProjectionEngine.js"`
 - `export { createClientRowProjectionOrchestrator, type DataGridClientRowProjectionOrchestrator, type DataGridClientProjectionStagePlan, } from "./models/projection/clientRowProjectionOrchestrator.js"`
 
-Declaration graph hash: `6225d7f65097d3d57161b87d5f1998e8251c19b20332457988b3215f47ef05bf`
+Declaration graph hash: `78b67823e4877c0e6ff388d37f3e4030e8e4b5ae6dbd64bbf6a971e14b73873f`
 
 ### ./client-row-projection/aggregate
 
@@ -83,7 +84,7 @@ Entrypoint exports:
 
 - `export { runAggregateProjectionStage, type AggregateProjectionEngine, type RunAggregateProjectionStageParams, type RunAggregateProjectionStageResult, } from "../models/projection/clientRowProjectionAggregateStage.js"`
 
-Declaration graph hash: `f42277515397d5b25d7c4cda3fb399deb2357298aaeb95644c5caf9f0670260d`
+Declaration graph hash: `5de7de79a61c7ad8075162818db8359962e5b6a65d2050e028ad406ef72ee8ae`
 
 ### ./client-row-projection/basic
 
@@ -91,7 +92,7 @@ Entrypoint exports:
 
 - `export { runFilterProjectionStage, runSortProjectionStage, runPaginateProjectionStage, runVisibleProjectionStage, type SortValueCacheEntry, type SortValueCounters, type RunFilterProjectionStageParams, type RunFilterProjectionStageResult, type RunSortProjectionStageParams, type RunSortProjectionStageResult, type RunPaginateProjectionStageParams, type RunPaginateProjectionStageResult, type RunVisibleProjectionStageParams, type RunVisibleProjectionStageResult, } from "../models/projection/clientRowProjectionBasicStages.js"`
 
-Declaration graph hash: `94c5ba7ffec50478995bba3ef5b700972e21c07cbb28bad6ad9d0525480b6963`
+Declaration graph hash: `a8c3d8201cd0f2e0e024294db4d906ccba257be7c9fb2334ffb99637cd916716`
 
 ### ./client-row-projection/comparator-registry
 
@@ -99,7 +100,7 @@ Entrypoint exports:
 
 - `export { createDataGridComparatorRegistry, type DataGridComparator, type DataGridComparatorContext, type DataGridComparatorDefinition, type DataGridComparatorRegistry, type DataGridComparatorRegistryInput, } from "../models/comparator/comparatorRegistry.js"`
 
-Declaration graph hash: `81e8d01163748ed1137ad7562be5aed2262f4e28641c99a400cd83a78672a40d`
+Declaration graph hash: `8c24befb581c9246e0673043313f578af53dfe6d4e1965ffa2f4dd325f6523ea`
 
 ### ./client-row-projection/filter
 
@@ -107,7 +108,7 @@ Entrypoint exports:
 
 - `export { runFilterProjectionStage, type RunFilterProjectionStageParams, type RunFilterProjectionStageResult, } from "../models/projection/clientRowProjectionBasicStages.js"`
 
-Declaration graph hash: `753cbbd27624273249a85625ce60222b7c173501dba527563519dacdb0262882`
+Declaration graph hash: `ae8e72023a65003e46227f4731fb2a21420a3deb5e64039840ce9ea9373d2ee2`
 
 ### ./client-row-projection/group
 
@@ -115,7 +116,7 @@ Entrypoint exports:
 
 - `export { runGroupProjectionStage, type GroupProjectionAggregationEngine, type RunGroupProjectionStageParams, type RunGroupProjectionStageResult, } from "../models/projection/clientRowProjectionGroupStage.js"`
 
-Declaration graph hash: `ab2591d6a664ca3a12089a0a6c6bd5b8a1dbcdae83b12897b4a9223f03fd5568`
+Declaration graph hash: `c77377fc95f1d15b91c08a4f720e88d5142bb99bde56ed746615a4611bbe6987`
 
 ### ./client-row-projection/model
 
@@ -126,7 +127,7 @@ Entrypoint exports:
 - `export interface ClientRowProjectionModelSnapshot<T> { readonly revision: number`
 - `export interface CreateClientRowProjectionModelOptions<T> extends CreateClientRowStoreOptions<T> { initialSortModel?: readonly DataGridSortState[]`
 
-Declaration graph hash: `efe68032920731bd07193e2cc208226004b4ce2cb347f418283f10bfdd32c3ec`
+Declaration graph hash: `5ac1e85447d1e42e2faa72780d1414b8a6de511c4cc651b41f0ecf451c3a8ab3`
 
 ### ./client-row-projection/pagination
 
@@ -134,7 +135,7 @@ Entrypoint exports:
 
 - `export { runPaginateProjectionStage, type RunPaginateProjectionStageParams, type RunPaginateProjectionStageResult, } from "../models/projection/clientRowProjectionBasicStages.js"`
 
-Declaration graph hash: `c526c31945950f7a5f2c49fed23b2a0e7e32179933fc830b9986e5c9e4aeb59b`
+Declaration graph hash: `d5ff10931ec948eb56a1a7a03c6dc03433d355937916905300a40a5aa4b1dc36`
 
 ### ./client-row-projection/pivot
 
@@ -142,7 +143,7 @@ Entrypoint exports:
 
 - `export { runPivotProjectionStage, type RunPivotProjectionStageParams, type RunPivotProjectionStageResult, } from "../models/projection/clientRowProjectionPivotStage.js"`
 
-Declaration graph hash: `2d9ab0e3f3f40e4f65d46bf3aa6ff8158d9b2bf1e153257ab1df92ad30189c8b`
+Declaration graph hash: `424ee59f4c298cebb3ecfefb81cc1b9459d2416905ba6b4b1e7440629d6e0828`
 
 ### ./client-row-projection/sort
 
@@ -150,7 +151,7 @@ Entrypoint exports:
 
 - `export { runFlatSortProjectionStage, runSortProjectionStage, type SortValueCacheEntry, type SortValueCounters, type RunSortProjectionStageParams, type RunSortProjectionStageResult, type RunFlatSortProjectionStageParams, } from "../models/projection/clientRowProjectionBasicStages.js"`
 
-Declaration graph hash: `5e91392f01cb88ce1fca2514497d21908582bbe22dc2a77a8949d7f09dca5d11`
+Declaration graph hash: `558cf6bd7ec4ed70bbf75dbf5ea2509c913af778752f04ab748a45cf6ca7e461`
 
 ### ./client-row-projection/sort-cache
 
@@ -166,7 +167,7 @@ Entrypoint exports:
 
 - `export { runFlatVisibleProjectionStage, runVisibleProjectionStage, type RunVisibleProjectionStageParams, type RunVisibleProjectionStageResult, type RunFlatVisibleProjectionStageParams, } from "../models/projection/clientRowProjectionBasicStages.js"`
 
-Declaration graph hash: `795a7998834600513a29f28ec27d59f45c21499b4b0f6a06304f50d36b113c6b`
+Declaration graph hash: `e2a5156041b201ca075dfa887be51b134fa4d71b8668610b2d4fdc50c4e787ff`
 
 ### ./client-row-store
 
@@ -178,7 +179,7 @@ Entrypoint exports:
 - `export interface CreateClientRowStoreOptions<T> { rows?: readonly DataGridRowNodeInput<T>[]`
 - `export type ClientRowStoreListener<T> = (snapshot: ClientRowStoreSnapshot<T>) => void`
 
-Declaration graph hash: `3eadeaa39730b7d93798a6085c9e85fa3e789d4b788db9737082c190480c8b73`
+Declaration graph hash: `f3a8ecece70f948bdb163f8932cbb0b9c37f3f17ff7d56d0fc79982282cc5e76`
 
 ### ./internal
 
@@ -189,7 +190,7 @@ Entrypoint exports:
 - `export { resolveFirstColumnIndexAfterOffset, resolveFirstColumnIndexAfterPrefixOffset, resolveLastColumnIndexBeforeOffset, resolveLastColumnIndexBeforePrefixOffset, } from "./virtualization/columnSizing.js"`
 - `export { resolveUniformRowIndexAtOffset, resolveUniformRowOffset, } from "./virtualization/verticalGeometry.js"`
 
-Declaration graph hash: `aecfc0c686cf87aa3b157ff2af5376d86afb5b39a1014803e951cf73a891d2ae`
+Declaration graph hash: `fc57a0d677be12bf72aa20a1a6af892efc0fbddf00c4e5b76d740384efc68390`
 
 ## @affino/datagrid-vue
 
@@ -197,7 +198,7 @@ Source package: `packages/datagrid-vue`
 
 | Entrypoint | Tier | Declaration | Files in declaration graph |
 | --- | --- | --- | ---: |
-| `.` | stable | `packages/datagrid-vue/dist/index.d.ts` | 65 |
+| `.` | stable | `packages/datagrid-vue/dist/index.d.ts` | 66 |
 | `./advanced` | advanced | `packages/datagrid-vue/dist/headless/advanced.d.ts` | 86 |
 | `./advanced-filter` | stable-feature | `packages/datagrid-vue/dist/app/advanced-filter.d.ts` | 3 |
 | `./advanced/clipboard` | advanced | `packages/datagrid-vue/dist/headless/advanced/clipboard.d.ts` | 5 |
@@ -211,11 +212,11 @@ Source package: `packages/datagrid-vue`
 | `./app` | advanced | `packages/datagrid-vue/dist/headless/app/index.d.ts` | 114 |
 | `./app/worker` | advanced | `packages/datagrid-vue/dist/headless/app/worker.d.ts` | 4 |
 | `./find-replace` | stable-feature | `packages/datagrid-vue/dist/app/find-replace.d.ts` | 3 |
-| `./gantt` | stable-feature | `packages/datagrid-vue/dist/app/gantt.d.ts` | 47 |
+| `./gantt` | stable-feature | `packages/datagrid-vue/dist/app/gantt.d.ts` | 48 |
 | `./headless` | stable | `packages/datagrid-vue/dist/headless/index.d.ts` | 21 |
 | `./headless/app` | advanced | `packages/datagrid-vue/dist/headless/app/index.d.ts` | 114 |
 | `./headless/app/worker` | advanced | `packages/datagrid-vue/dist/headless/app/worker.d.ts` | 4 |
-| `./internal` | internal | `packages/datagrid-vue/dist/app/internal.d.ts` | 49 |
+| `./internal` | internal | `packages/datagrid-vue/dist/app/internal.d.ts` | 50 |
 | `./quick-filter` | stable-feature | `packages/datagrid-vue/dist/app/quick-filter.d.ts` | 3 |
 | `./stable` | stable | `packages/datagrid-vue/dist/headless/stable.d.ts` | 20 |
 | `./worker` | advanced | `packages/datagrid-vue/dist/headless/worker.d.ts` | 1 |
@@ -226,324 +227,324 @@ Entrypoint exports:
 
 - `export * from "./app/index.js" export * from "./headless/index.js" export { default } from "./app/index.js"`
 
-Declaration graph hash: `311b7fd6df52a195b7047c6095fc1276d1f62f7b9a617d18990d520b0da8fd5e`
+Declaration graph hash: `7d93432c01beba334966bf2247e8a4ebabd3479ab1a123b493eff5bcc4e33771`
 
 ### ./advanced
 
 Entrypoint exports:
 
-- `export * from "./advanced/index"`
+- `export * from "./advanced/index.js"`
 
-Declaration graph hash: `883c058b89c4640a5f0a0525f4b66975ea57fc271fd52ccbbcaf939a1fa22a6b`
+Declaration graph hash: `b40e41c4468334117dd54f526ed4dffd5930231f87697fbb9796a2ba44260f9a`
 
 ### ./advanced-filter
 
 Entrypoint exports:
 
-- `export type { DataGridAdvancedFilterOptions, DataGridAdvancedFilterProp, } from "./config/dataGridAdvancedFilter"`
-- `export { default as DataGridAdvancedFilterPopover } from "./overlays/DataGridAdvancedFilterPopover.vue"`
+- `export type { DataGridAdvancedFilterOptions, DataGridAdvancedFilterProp, } from "./config/dataGridAdvancedFilter.js"`
+- `export { default as DataGridAdvancedFilterPopover } from "./overlays/DataGridAdvancedFilterPopover.vue.js"`
 
-Declaration graph hash: `94d0897e6798f78599a6cab76f11c4956ef58ebf70dbb72306f16d7bab62d4fc`
+Declaration graph hash: `0692379b4f45f5e4f37a96902b013394cf680943b817f33b69c3333760cb4976`
 
 ### ./advanced/clipboard
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridClipboardBridge"`
-- `export * from "../composables/useDataGridClipboardMutations"`
-- `export * from "../composables/useDataGridClipboardValuePolicy"`
-- `export * from "../composables/useDataGridCopyRangeHelpers"`
+- `export * from "../composables/useDataGridClipboardBridge.js"`
+- `export * from "../composables/useDataGridClipboardMutations.js"`
+- `export * from "../composables/useDataGridClipboardValuePolicy.js"`
+- `export * from "../composables/useDataGridCopyRangeHelpers.js"`
 
-Declaration graph hash: `4dfedb3286da2265f1d360b2e29adefcd3f86898df50ee244d546090b04a5194`
+Declaration graph hash: `2d69b36c26f78db2986e0571d1b291ddf18a2aed1d9fbe673a4c6c56b3a830a6`
 
 ### ./advanced/editing
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridCellCoordNormalizer"`
-- `export * from "../composables/useDataGridCellNavigation"`
-- `export * from "../composables/useDataGridCellRangeHelpers"`
-- `export * from "../composables/useDataGridDragSelectionLifecycle"`
-- `export * from "../composables/useDataGridEditableValuePolicy"`
-- `export * from "../composables/useDataGridFillHandleStart"`
-- `export * from "../composables/useDataGridFillSelectionLifecycle"`
-- `export * from "../composables/useDataGridInlineEditOrchestration"`
-- `export * from "../composables/useDataGridInlineEditorFocus"`
-- `export * from "../composables/useDataGridInlineEditorKeyRouter"`
-- `export * from "../composables/useDataGridInlineEditorSchema"`
-- `export * from "../composables/useDataGridInlineEditorTargetNavigation"`
-- `export * from "../composables/useDataGridKeyboardCommandRouter"`
-- `export * from "../composables/useDataGridMoveMutationPolicy"`
-- `export * from "../composables/useDataGridMutationSnapshot"`
-- `export * from "../composables/useDataGridNavigationPrimitives"`
-- `export * from "../composables/useDataGridRangeMoveLifecycle"`
-- `export * from "../composables/useDataGridRangeMoveStart"`
-- `export * from "../composables/useDataGridRangeMutationEngine"`
-- `export * from "../composables/useDataGridTabTargetResolver"`
-- `export type { DataGridFillBehavior, DataGridFillBehaviorRange, ResolveDataGridFillBehaviorOptions, } from "../composables/dataGridFillBehavior"`
+- `export * from "../composables/useDataGridCellCoordNormalizer.js"`
+- `export * from "../composables/useDataGridCellNavigation.js"`
+- `export * from "../composables/useDataGridCellRangeHelpers.js"`
+- `export * from "../composables/useDataGridDragSelectionLifecycle.js"`
+- `export * from "../composables/useDataGridEditableValuePolicy.js"`
+- `export * from "../composables/useDataGridFillHandleStart.js"`
+- `export * from "../composables/useDataGridFillSelectionLifecycle.js"`
+- `export * from "../composables/useDataGridInlineEditOrchestration.js"`
+- `export * from "../composables/useDataGridInlineEditorFocus.js"`
+- `export * from "../composables/useDataGridInlineEditorKeyRouter.js"`
+- `export * from "../composables/useDataGridInlineEditorSchema.js"`
+- `export * from "../composables/useDataGridInlineEditorTargetNavigation.js"`
+- `export * from "../composables/useDataGridKeyboardCommandRouter.js"`
+- `export * from "../composables/useDataGridMoveMutationPolicy.js"`
+- `export * from "../composables/useDataGridMutationSnapshot.js"`
+- `export * from "../composables/useDataGridNavigationPrimitives.js"`
+- `export * from "../composables/useDataGridRangeMoveLifecycle.js"`
+- `export * from "../composables/useDataGridRangeMoveStart.js"`
+- `export * from "../composables/useDataGridRangeMutationEngine.js"`
+- `export * from "../composables/useDataGridTabTargetResolver.js"`
+- `export type { DataGridFillBehavior, DataGridFillBehaviorRange, ResolveDataGridFillBehaviorOptions, } from "../composables/dataGridFillBehavior.js"`
 
-Declaration graph hash: `c1f907eb3b80abac25fa9756cb202199c6692711871ae96df1deebab35187a3e`
+Declaration graph hash: `38cccdd8736abc0813e081f11f0475ab6558833b26a28115a3c78c6a27721f6f`
 
 ### ./advanced/filtering
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridCellDatasetResolver"`
-- `export * from "../composables/useDataGridColumnFilterOrchestration"`
-- `export * from "../composables/useDataGridColumnUiPolicy"`
-- `export * from "../composables/useDataGridContextMenuActionRouter"`
-- `export * from "../composables/useDataGridContextMenuAnchor"`
-- `export * from "../composables/useDataGridEnumTrigger"`
-- `export * from "../composables/useDataGridGroupBadge"`
-- `export * from "../composables/useDataGridGroupMetaOrchestration"`
-- `export * from "../composables/useDataGridGroupValueLabelResolver"`
-- `export * from "../composables/useDataGridGroupingSortOrchestration"`
-- `export * from "../composables/useDataGridHeaderContextActions"`
-- `export * from "../composables/useDataGridHeaderInteractionRouter"`
-- `export * from "../composables/useDataGridHeaderResizeOrchestration"`
-- `export * from "../composables/useDataGridHeaderSortOrchestration"`
-- `export * from "../composables/useDataGridQuickFilterActions"`
+- `export * from "../composables/useDataGridCellDatasetResolver.js"`
+- `export * from "../composables/useDataGridColumnFilterOrchestration.js"`
+- `export * from "../composables/useDataGridColumnUiPolicy.js"`
+- `export * from "../composables/useDataGridContextMenuActionRouter.js"`
+- `export * from "../composables/useDataGridContextMenuAnchor.js"`
+- `export * from "../composables/useDataGridEnumTrigger.js"`
+- `export * from "../composables/useDataGridGroupBadge.js"`
+- `export * from "../composables/useDataGridGroupMetaOrchestration.js"`
+- `export * from "../composables/useDataGridGroupValueLabelResolver.js"`
+- `export * from "../composables/useDataGridGroupingSortOrchestration.js"`
+- `export * from "../composables/useDataGridHeaderContextActions.js"`
+- `export * from "../composables/useDataGridHeaderInteractionRouter.js"`
+- `export * from "../composables/useDataGridHeaderResizeOrchestration.js"`
+- `export * from "../composables/useDataGridHeaderSortOrchestration.js"`
+- `export * from "../composables/useDataGridQuickFilterActions.js"`
 
-Declaration graph hash: `46e6e4ab82b643fe81c2d7037671a44a512e48b927c8cf50b4cba69e0e8214e1`
+Declaration graph hash: `845b7562f9b3d176533d78acd2edd60efafa7c61ed57b8e3ad949c5f74d9439b`
 
 ### ./advanced/history
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridHistoryActionRunner"`
-- `export * from "../composables/useDataGridIntentHistory"`
+- `export * from "../composables/useDataGridHistoryActionRunner.js"`
+- `export * from "../composables/useDataGridIntentHistory.js"`
 
-Declaration graph hash: `293ca18fb1ffe0c76bf2a9b184f05c008ef9acb55af795675a778d9457e4e15b`
+Declaration graph hash: `c5157cadb5d6d277c045bf8a58f54ebd292620f32c15a02817c1ae5404456586`
 
 ### ./advanced/layout
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridHeaderLayerOrchestration"`
-- `export * from "../composables/useDataGridInitialViewportRecovery"`
-- `export * from "../composables/useDataGridLinkedPaneScrollSync"`
-- `export * from "../composables/useDataGridManagedTouchScroll"`
-- `export * from "../composables/useDataGridManagedWheelScroll"`
-- `export * from "../composables/useDataGridResizeClickGuard"`
-- `export * from "../composables/useDataGridScrollIdleGate"`
-- `export * from "../composables/useDataGridScrollPerfTelemetry"`
-- `export * from "../composables/useDataGridViewportBlurHandler"`
-- `export * from "../composables/useDataGridViewportContextMenuRouter"`
-- `export * from "../composables/useDataGridViewportMeasureScheduler"`
-- `export * from "../composables/useDataGridViewportScrollLifecycle"`
-- `export * from "../composables/useDataGridVisibleRowsSyncScheduler"`
+- `export * from "../composables/useDataGridHeaderLayerOrchestration.js"`
+- `export * from "../composables/useDataGridInitialViewportRecovery.js"`
+- `export * from "../composables/useDataGridLinkedPaneScrollSync.js"`
+- `export * from "../composables/useDataGridManagedTouchScroll.js"`
+- `export * from "../composables/useDataGridManagedWheelScroll.js"`
+- `export * from "../composables/useDataGridResizeClickGuard.js"`
+- `export * from "../composables/useDataGridScrollIdleGate.js"`
+- `export * from "../composables/useDataGridScrollPerfTelemetry.js"`
+- `export * from "../composables/useDataGridViewportBlurHandler.js"`
+- `export * from "../composables/useDataGridViewportContextMenuRouter.js"`
+- `export * from "../composables/useDataGridViewportMeasureScheduler.js"`
+- `export * from "../composables/useDataGridViewportScrollLifecycle.js"`
+- `export * from "../composables/useDataGridVisibleRowsSyncScheduler.js"`
 - `export type { DataGridImperativeRowUpdatePayload, DataGridVirtualWindowSnapshot, } from "@affino/datagrid-core/advanced"`
 - `export { createDataGridViewportController, } from "@affino/datagrid-core/advanced"`
 
-Declaration graph hash: `3e933c2acf4fb558fd4f68f8a5e485e4955cbe0916532ddbebfb12bcd12d83fb`
+Declaration graph hash: `e28e7dbac98aa227985d644a17e4f95c0ec2cfcabd0e3f1dea3906c688a87cc3`
 
 ### ./advanced/pointer
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridAxisAutoScrollDelta"`
-- `export * from "../composables/useDataGridCellPointerDownRouter"`
-- `export * from "../composables/useDataGridCellPointerHoverRouter"`
-- `export * from "../composables/useDataGridCellVisibilityScroller"`
-- `export * from "../composables/useDataGridDragPointerSelection"`
-- `export * from "../composables/useDataGridGlobalMouseDownContextMenuCloser"`
-- `export * from "../composables/useDataGridGlobalPointerLifecycle"`
-- `export * from "../composables/useDataGridPointerAutoScroll"`
-- `export * from "../composables/useDataGridPointerCellCoordResolver"`
-- `export * from "../composables/useDataGridPointerModifierPolicy"`
-- `export * from "../composables/useDataGridPointerPreviewRouter"`
+- `export * from "../composables/useDataGridAxisAutoScrollDelta.js"`
+- `export * from "../composables/useDataGridCellPointerDownRouter.js"`
+- `export * from "../composables/useDataGridCellPointerHoverRouter.js"`
+- `export * from "../composables/useDataGridCellVisibilityScroller.js"`
+- `export * from "../composables/useDataGridDragPointerSelection.js"`
+- `export * from "../composables/useDataGridGlobalMouseDownContextMenuCloser.js"`
+- `export * from "../composables/useDataGridGlobalPointerLifecycle.js"`
+- `export * from "../composables/useDataGridPointerAutoScroll.js"`
+- `export * from "../composables/useDataGridPointerCellCoordResolver.js"`
+- `export * from "../composables/useDataGridPointerModifierPolicy.js"`
+- `export * from "../composables/useDataGridPointerPreviewRouter.js"`
 
-Declaration graph hash: `3c556e14654b104eff4502a266e560559e9eabad27666018c66aec241fa46cae`
+Declaration graph hash: `c85368ef343778b32179c49c3660da4540482cd0ea0e83eb3fe3037808d3a12f`
 
 ### ./advanced/selection
 
 Entrypoint exports:
 
-- `export * from "../composables/useDataGridA11yCellIds"`
-- `export * from "../composables/useDataGridCellVisualStatePredicates"`
-- `export * from "../composables/useDataGridClearSelectionLifecycle"`
-- `export * from "../composables/useDataGridRowSelectionInputHandlers"`
-- `export * from "../composables/useDataGridRowSelectionModel"`
-- `export * from "../composables/useDataGridRowSelectionOrchestration"`
-- `export * from "../composables/useDataGridRowsProjection"`
-- `export * from "../composables/useDataGridSelectionComparators"`
-- `export * from "../composables/useDataGridSelectionMoveHandle"`
-- `export * from "../composables/useDataGridSelectionOverlayOrchestration"`
-- `export * from "../composables/useDataGridVirtualRangeMetrics"`
+- `export * from "../composables/useDataGridA11yCellIds.js"`
+- `export * from "../composables/useDataGridCellVisualStatePredicates.js"`
+- `export * from "../composables/useDataGridClearSelectionLifecycle.js"`
+- `export * from "../composables/useDataGridRowSelectionInputHandlers.js"`
+- `export * from "../composables/useDataGridRowSelectionModel.js"`
+- `export * from "../composables/useDataGridRowSelectionOrchestration.js"`
+- `export * from "../composables/useDataGridRowsProjection.js"`
+- `export * from "../composables/useDataGridSelectionComparators.js"`
+- `export * from "../composables/useDataGridSelectionMoveHandle.js"`
+- `export * from "../composables/useDataGridSelectionOverlayOrchestration.js"`
+- `export * from "../composables/useDataGridVirtualRangeMetrics.js"`
 - `export { createGridSelectionContextFromFlattenedRows, createGridSelectionRange, applyGroupSelectionPolicy, type GridSelectionContext, type GridSelectionPointLike, type GridSelectionRange, type GridSelectionFlattenedRow, } from "@affino/datagrid-core/advanced"`
 
-Declaration graph hash: `9e7864ab04c34aa6615d5525fdd81531dde1a0d8c1090f7974a7bc538c4d9723`
+Declaration graph hash: `4591eb8470144d4a9a7254d2759c970063762580294ae6b02b16638b53df3629`
 
 ### ./aggregations
 
 Entrypoint exports:
 
-- `export type { DataGridAggregationsOptions, DataGridAggregationsProp, } from "./config/dataGridAggregations"`
-- `export { default as DataGridAggregationsPopover } from "./overlays/DataGridAggregationsPopover.vue"`
+- `export type { DataGridAggregationsOptions, DataGridAggregationsProp, } from "./config/dataGridAggregations.js"`
+- `export { default as DataGridAggregationsPopover } from "./overlays/DataGridAggregationsPopover.vue.js"`
 
-Declaration graph hash: `ff9b2286b27842300ff948408fd16acf42ea4283c01c67e95fabb764525ae751`
+Declaration graph hash: `c7ef890f5aa6503388565ff5661897663c138a656e00fe18f4335d8666a9feff`
 
 ### ./app
 
 Entrypoint exports:
 
-- `export type { DataGridAppAdvancedFilterClauseDraft, DataGridAppAdvancedFilterClauseJoin, DataGridAppAdvancedFilterClausePatch, DataGridAppAdvancedFilterColumnOption, } from "./advancedFilterPanel.types"`
-- `export type { DataGridAppApplyColumnLayoutPayload, DataGridAppColumnLayoutDraftColumn, DataGridAppColumnLayoutPanelItem, DataGridAppColumnLayoutVisibilityPatch, } from "./columnLayoutPanel.types"`
-- `export { createDataGridAppHistoryOperationPayload, useDataGridAppIntentHistory, type DataGridAppHistorySnapshotBudget, type DataGridAppHistorySnapshotBudgetResult, type DataGridAppHistoryOperationKind, type DataGridAppHistoryOperationPayload, type DataGridAppHistoryOperationScope, type DataGridAppHistoryRestorationCell, type DataGridAppHistoryRestorationState, type DataGridAppRowSnapshot, type UseDataGridAppIntentHistoryOptions, type UseDataGridAppIntentHistoryResult, } from "./useDataGridAppIntentHistory"`
-- `export { createDataGridAppRowHeightMetrics, type DataGridAppRowHeightMutation, type DataGridAppRowHeightMetrics, type DataGridAppRowHeightMetricsOptions, } from "./dataGridRowHeightMetrics"`
-- `export { restoreDataGridFocus, type RestoreDataGridFocusOptions, } from "./dataGridFocusRestore"`
-- `export { useDataGridAppActiveCellViewport, type UseDataGridAppActiveCellViewportOptions, type UseDataGridAppActiveCellViewportResult, } from "./useDataGridAppActiveCellViewport"`
-- `export { useDataGridAppAdvancedFilterBuilder, type UseDataGridAppAdvancedFilterBuilderResult, } from "./useDataGridAppAdvancedFilterBuilder"`
-- `export { useDataGridAppCellSelection, type DataGridAppCellCoord, type DataGridAppSelectionAnchorLike, type UseDataGridAppCellSelectionOptions, type UseDataGridAppCellSelectionResult, } from "./useDataGridAppCellSelection"`
-- `export { useDataGridAppClipboard, type DataGridAppPasteOptions, type DataGridAppPendingClipboardEdge, type DataGridAppPendingClipboardOperation, type DataGridAppServerClipboardOperations, type UseDataGridAppClipboardOptions, type UseDataGridAppClipboardResult, } from "./useDataGridAppClipboard"`
-- `export { useDataGridAppColumnLayoutPanel, type UseDataGridAppColumnLayoutPanelResult, } from "./useDataGridAppColumnLayoutPanel"`
-- `export { useDataGridAppControls, type DataGridAppMode, type DataGridAppPivotViewMode, type DataGridAppRowHeightMode, type DataGridAppRowRenderMode, type DataGridAppSortModel, type UseDataGridAppControlsOptions, type UseDataGridAppControlsResult, } from "./useDataGridAppControls"`
-- `export { useDataGridAppDiagnosticsPanel, type UseDataGridAppDiagnosticsPanelResult, } from "./useDataGridAppDiagnosticsPanel"`
-- `export { useDataGridAppFill, type UseDataGridAppFillOptions, type UseDataGridAppFillResult, } from "./useDataGridAppFill"`
-- `export { useDataGridAppHeaderResize, type UseDataGridAppHeaderResizeOptions, type UseDataGridAppHeaderResizeResult, } from "./useDataGridAppHeaderResize"`
-- `export { useDataGridAppInlineEditing, type UseDataGridAppInlineEditingOptions, type UseDataGridAppInlineEditingResult, } from "./useDataGridAppInlineEditing"`
-- `export { useDataGridAppInteractionController, type UseDataGridAppInteractionControllerOptions, type UseDataGridAppInteractionControllerResult, } from "./useDataGridAppInteractionController"`
-- `export { useDataGridAppModeMeta, type UseDataGridAppModeMetaOptions, type UseDataGridAppModeMetaResult, } from "./useDataGridAppModeMeta"`
-- `export { useDataGridAppRowPresentation, type UseDataGridAppRowPresentationOptions, type UseDataGridAppRowPresentationResult, } from "./useDataGridAppRowPresentation"`
-- `export { useDataGridAppRowSelection, type UseDataGridAppRowSelectionOptions, type UseDataGridAppRowSelectionResult, } from "./useDataGridAppRowSelection"`
-- `export { useDataGridAppRowSizing, type UseDataGridAppRowSizingOptions, type UseDataGridAppRowSizingResult, } from "./useDataGridAppRowSizing"`
-- `export { useDataGridAppRuntimeSync, type UseDataGridAppRuntimeSyncOptions, } from "./useDataGridAppRuntimeSync"`
-- `export { useDataGridAppSelection, type UseDataGridAppSelectionOptions, type UseDataGridAppSelectionResult, } from "./useDataGridAppSelection"`
-- `export { useDataGridAppViewport, type UseDataGridAppViewportOptions, type UseDataGridAppViewportResult, } from "./useDataGridAppViewport"`
-- `export { useDataGridAppViewportLifecycle, type UseDataGridAppViewportLifecycleOptions, } from "./useDataGridAppViewportLifecycle"`
+- `export type { DataGridAppAdvancedFilterClauseDraft, DataGridAppAdvancedFilterClauseJoin, DataGridAppAdvancedFilterClausePatch, DataGridAppAdvancedFilterColumnOption, } from "./advancedFilterPanel.types.js"`
+- `export type { DataGridAppApplyColumnLayoutPayload, DataGridAppColumnLayoutDraftColumn, DataGridAppColumnLayoutPanelItem, DataGridAppColumnLayoutVisibilityPatch, } from "./columnLayoutPanel.types.js"`
+- `export { createDataGridAppHistoryOperationPayload, useDataGridAppIntentHistory, type DataGridAppHistorySnapshotBudget, type DataGridAppHistorySnapshotBudgetResult, type DataGridAppHistoryOperationKind, type DataGridAppHistoryOperationPayload, type DataGridAppHistoryOperationScope, type DataGridAppHistoryRestorationCell, type DataGridAppHistoryRestorationState, type DataGridAppRowSnapshot, type UseDataGridAppIntentHistoryOptions, type UseDataGridAppIntentHistoryResult, } from "./useDataGridAppIntentHistory.js"`
+- `export { createDataGridAppRowHeightMetrics, type DataGridAppRowHeightMutation, type DataGridAppRowHeightMetrics, type DataGridAppRowHeightMetricsOptions, } from "./dataGridRowHeightMetrics.js"`
+- `export { restoreDataGridFocus, type RestoreDataGridFocusOptions, } from "./dataGridFocusRestore.js"`
+- `export { useDataGridAppActiveCellViewport, type UseDataGridAppActiveCellViewportOptions, type UseDataGridAppActiveCellViewportResult, } from "./useDataGridAppActiveCellViewport.js"`
+- `export { useDataGridAppAdvancedFilterBuilder, type UseDataGridAppAdvancedFilterBuilderResult, } from "./useDataGridAppAdvancedFilterBuilder.js"`
+- `export { useDataGridAppCellSelection, type DataGridAppCellCoord, type DataGridAppSelectionAnchorLike, type UseDataGridAppCellSelectionOptions, type UseDataGridAppCellSelectionResult, } from "./useDataGridAppCellSelection.js"`
+- `export { useDataGridAppClipboard, type DataGridAppPasteOptions, type DataGridAppPendingClipboardEdge, type DataGridAppPendingClipboardOperation, type DataGridClipboardPasteResult, type DataGridClipboardPasteRejection, type DataGridClipboardPasteRejectionReason, type DataGridClipboardPasteResultStatus, type DataGridAppServerClipboardOperations, type UseDataGridAppClipboardOptions, type UseDataGridAppClipboardResult, } from "./useDataGridAppClipboard.js"`
+- `export { useDataGridAppColumnLayoutPanel, type UseDataGridAppColumnLayoutPanelResult, } from "./useDataGridAppColumnLayoutPanel.js"`
+- `export { useDataGridAppControls, type DataGridAppMode, type DataGridAppPivotViewMode, type DataGridAppRowHeightMode, type DataGridAppRowRenderMode, type DataGridAppSortModel, type UseDataGridAppControlsOptions, type UseDataGridAppControlsResult, } from "./useDataGridAppControls.js"`
+- `export { useDataGridAppDiagnosticsPanel, type UseDataGridAppDiagnosticsPanelResult, } from "./useDataGridAppDiagnosticsPanel.js"`
+- `export { useDataGridAppFill, type UseDataGridAppFillOptions, type UseDataGridAppFillResult, } from "./useDataGridAppFill.js"`
+- `export { useDataGridAppHeaderResize, type UseDataGridAppHeaderResizeOptions, type UseDataGridAppHeaderResizeResult, } from "./useDataGridAppHeaderResize.js"`
+- `export { useDataGridAppInlineEditing, type UseDataGridAppInlineEditingOptions, type UseDataGridAppInlineEditingResult, } from "./useDataGridAppInlineEditing.js"`
+- `export { useDataGridAppInteractionController, type UseDataGridAppInteractionControllerOptions, type UseDataGridAppInteractionControllerResult, } from "./useDataGridAppInteractionController.js"`
+- `export { useDataGridAppModeMeta, type UseDataGridAppModeMetaOptions, type UseDataGridAppModeMetaResult, } from "./useDataGridAppModeMeta.js"`
+- `export { useDataGridAppRowPresentation, type UseDataGridAppRowPresentationOptions, type UseDataGridAppRowPresentationResult, } from "./useDataGridAppRowPresentation.js"`
+- `export { useDataGridAppRowSelection, type UseDataGridAppRowSelectionOptions, type UseDataGridAppRowSelectionResult, } from "./useDataGridAppRowSelection.js"`
+- `export { useDataGridAppRowSizing, type UseDataGridAppRowSizingOptions, type UseDataGridAppRowSizingResult, } from "./useDataGridAppRowSizing.js"`
+- `export { useDataGridAppRuntimeSync, type UseDataGridAppRuntimeSyncOptions, } from "./useDataGridAppRuntimeSync.js"`
+- `export { useDataGridAppSelection, type UseDataGridAppSelectionOptions, type UseDataGridAppSelectionResult, } from "./useDataGridAppSelection.js"`
+- `export { useDataGridAppViewport, type UseDataGridAppViewportOptions, type UseDataGridAppViewportResult, } from "./useDataGridAppViewport.js"`
+- `export { useDataGridAppViewportLifecycle, type UseDataGridAppViewportLifecycleOptions, } from "./useDataGridAppViewportLifecycle.js"`
 
-Declaration graph hash: `aefcbdaae531bf77fdc1b63dd07029e2cbce5dcc1711d5f914986b283cf385f5`
+Declaration graph hash: `eb91e85c546518fbcee726ad931daafa34d090fc0b78c8204df0a315927c93e8`
 
 ### ./app/worker
 
 Entrypoint exports:
 
-- `export { useDataGridAppRuntime, type DataGridAppRuntimeMode, type UseDataGridAppRuntimeOptions, type UseDataGridAppRuntimeResult, } from "./useDataGridAppRuntime"`
+- `export { useDataGridAppRuntime, type DataGridAppRuntimeMode, type UseDataGridAppRuntimeOptions, type UseDataGridAppRuntimeResult, } from "./useDataGridAppRuntime.js"`
 
-Declaration graph hash: `5086b0a9d609c2162b1f00a9596991c9a2e4729dd9e0508ee49c355ddee7b24f`
+Declaration graph hash: `21c0fd6f4c3ff3ecf8ba91f95b308083f4a50229b604f606275b48238af5f42f`
 
 ### ./find-replace
 
 Entrypoint exports:
 
-- `export type { DataGridFindReplaceOptions, DataGridFindReplaceProp, } from "./config/dataGridFindReplace"`
-- `export { default as DataGridFindReplacePopover } from "./overlays/DataGridFindReplacePopover.vue"`
+- `export type { DataGridFindReplaceOptions, DataGridFindReplaceProp, } from "./config/dataGridFindReplace.js"`
+- `export { default as DataGridFindReplacePopover } from "./overlays/DataGridFindReplacePopover.vue.js"`
 
-Declaration graph hash: `c038e76a972c1b42c79a31593136ca6ac55bc5b6640b54dba0071b733485448d`
+Declaration graph hash: `53d8469665ba80dfc6b20719b02668f516a5441a9b629b2434663b37a37674ed`
 
 ### ./gantt
 
 Entrypoint exports:
 
 - `export declare const DataGridWithGantt: typeof DataGrid`
-- `export type { DataGridAppViewMode, DataGridGanttDependencyRef, DataGridGanttDependencyType, DataGridGanttOptions, DataGridGanttProp, DataGridGanttZoomLevel, DataGridResolvedWorkingCalendar, DataGridTimelineHorizontalAlign, DataGridTimelineLine, DataGridTimelineModel, DataGridTimelineRange, DataGridTimelineRenderModels, DataGridTimelineSegment, DataGridTimelineSpan, DataGridTimelineViewport, DataGridWorkingCalendar, BuildDataGridTimelineRenderModelsInput, ResolveDataGridTimelineRangeInput, } from "./gantt/dataGridGantt.types"`
+- `export type { DataGridAppViewMode, DataGridGanttDependencyRef, DataGridGanttDependencyType, DataGridGanttOptions, DataGridGanttProp, DataGridGanttZoomLevel, DataGridResolvedWorkingCalendar, DataGridTimelineHorizontalAlign, DataGridTimelineLine, DataGridTimelineModel, DataGridTimelineRange, DataGridTimelineRenderModels, DataGridTimelineSegment, DataGridTimelineSpan, DataGridTimelineViewport, DataGridWorkingCalendar, BuildDataGridTimelineRenderModelsInput, ResolveDataGridTimelineRangeInput, } from "./gantt/dataGridGantt.types.js"`
 - `export { DataGridGanttStage }`
 - `export { DataGridWithGantt as DataGrid }`
-- `export { buildDataGridTimelineRenderModels, normalizeDataGridGanttOptions, resolveDataGridTimelineRange, } from "./gantt/dataGridGantt"`
+- `export { buildDataGridTimelineRenderModels, normalizeDataGridGanttOptions, resolveDataGridTimelineRange, } from "./gantt/dataGridGantt.js"`
 
-Declaration graph hash: `272d0805533825c4dcdb327d4c6470a84573c964dd060cf8f34d99198171e4ce`
+Declaration graph hash: `fd049217023f3c52989219643744b77ed81626b7ee7acd0e7f64804996c4432c`
 
 ### ./headless
 
 Entrypoint exports:
 
-- `export * from "./stable"`
+- `export * from "./stable.js"`
 
-Declaration graph hash: `bbd7bb79c7889ea8582bb7440c0ef248bc91dd8d75d2906c57552e77fc991b9a`
+Declaration graph hash: `825f29c25b40907f34c1edd5aa94a8dd4ac744cba8cf5d9587518ba8a0aa8ffb`
 
 ### ./headless/app
 
 Entrypoint exports:
 
-- `export type { DataGridAppAdvancedFilterClauseDraft, DataGridAppAdvancedFilterClauseJoin, DataGridAppAdvancedFilterClausePatch, DataGridAppAdvancedFilterColumnOption, } from "./advancedFilterPanel.types"`
-- `export type { DataGridAppApplyColumnLayoutPayload, DataGridAppColumnLayoutDraftColumn, DataGridAppColumnLayoutPanelItem, DataGridAppColumnLayoutVisibilityPatch, } from "./columnLayoutPanel.types"`
-- `export { createDataGridAppHistoryOperationPayload, useDataGridAppIntentHistory, type DataGridAppHistorySnapshotBudget, type DataGridAppHistorySnapshotBudgetResult, type DataGridAppHistoryOperationKind, type DataGridAppHistoryOperationPayload, type DataGridAppHistoryOperationScope, type DataGridAppHistoryRestorationCell, type DataGridAppHistoryRestorationState, type DataGridAppRowSnapshot, type UseDataGridAppIntentHistoryOptions, type UseDataGridAppIntentHistoryResult, } from "./useDataGridAppIntentHistory"`
-- `export { createDataGridAppRowHeightMetrics, type DataGridAppRowHeightMutation, type DataGridAppRowHeightMetrics, type DataGridAppRowHeightMetricsOptions, } from "./dataGridRowHeightMetrics"`
-- `export { restoreDataGridFocus, type RestoreDataGridFocusOptions, } from "./dataGridFocusRestore"`
-- `export { useDataGridAppActiveCellViewport, type UseDataGridAppActiveCellViewportOptions, type UseDataGridAppActiveCellViewportResult, } from "./useDataGridAppActiveCellViewport"`
-- `export { useDataGridAppAdvancedFilterBuilder, type UseDataGridAppAdvancedFilterBuilderResult, } from "./useDataGridAppAdvancedFilterBuilder"`
-- `export { useDataGridAppCellSelection, type DataGridAppCellCoord, type DataGridAppSelectionAnchorLike, type UseDataGridAppCellSelectionOptions, type UseDataGridAppCellSelectionResult, } from "./useDataGridAppCellSelection"`
-- `export { useDataGridAppClipboard, type DataGridAppPasteOptions, type DataGridAppPendingClipboardEdge, type DataGridAppPendingClipboardOperation, type DataGridAppServerClipboardOperations, type UseDataGridAppClipboardOptions, type UseDataGridAppClipboardResult, } from "./useDataGridAppClipboard"`
-- `export { useDataGridAppColumnLayoutPanel, type UseDataGridAppColumnLayoutPanelResult, } from "./useDataGridAppColumnLayoutPanel"`
-- `export { useDataGridAppControls, type DataGridAppMode, type DataGridAppPivotViewMode, type DataGridAppRowHeightMode, type DataGridAppRowRenderMode, type DataGridAppSortModel, type UseDataGridAppControlsOptions, type UseDataGridAppControlsResult, } from "./useDataGridAppControls"`
-- `export { useDataGridAppDiagnosticsPanel, type UseDataGridAppDiagnosticsPanelResult, } from "./useDataGridAppDiagnosticsPanel"`
-- `export { useDataGridAppFill, type UseDataGridAppFillOptions, type UseDataGridAppFillResult, } from "./useDataGridAppFill"`
-- `export { useDataGridAppHeaderResize, type UseDataGridAppHeaderResizeOptions, type UseDataGridAppHeaderResizeResult, } from "./useDataGridAppHeaderResize"`
-- `export { useDataGridAppInlineEditing, type UseDataGridAppInlineEditingOptions, type UseDataGridAppInlineEditingResult, } from "./useDataGridAppInlineEditing"`
-- `export { useDataGridAppInteractionController, type UseDataGridAppInteractionControllerOptions, type UseDataGridAppInteractionControllerResult, } from "./useDataGridAppInteractionController"`
-- `export { useDataGridAppModeMeta, type UseDataGridAppModeMetaOptions, type UseDataGridAppModeMetaResult, } from "./useDataGridAppModeMeta"`
-- `export { useDataGridAppRowPresentation, type UseDataGridAppRowPresentationOptions, type UseDataGridAppRowPresentationResult, } from "./useDataGridAppRowPresentation"`
-- `export { useDataGridAppRowSelection, type UseDataGridAppRowSelectionOptions, type UseDataGridAppRowSelectionResult, } from "./useDataGridAppRowSelection"`
-- `export { useDataGridAppRowSizing, type UseDataGridAppRowSizingOptions, type UseDataGridAppRowSizingResult, } from "./useDataGridAppRowSizing"`
-- `export { useDataGridAppRuntimeSync, type UseDataGridAppRuntimeSyncOptions, } from "./useDataGridAppRuntimeSync"`
-- `export { useDataGridAppSelection, type UseDataGridAppSelectionOptions, type UseDataGridAppSelectionResult, } from "./useDataGridAppSelection"`
-- `export { useDataGridAppViewport, type UseDataGridAppViewportOptions, type UseDataGridAppViewportResult, } from "./useDataGridAppViewport"`
-- `export { useDataGridAppViewportLifecycle, type UseDataGridAppViewportLifecycleOptions, } from "./useDataGridAppViewportLifecycle"`
+- `export type { DataGridAppAdvancedFilterClauseDraft, DataGridAppAdvancedFilterClauseJoin, DataGridAppAdvancedFilterClausePatch, DataGridAppAdvancedFilterColumnOption, } from "./advancedFilterPanel.types.js"`
+- `export type { DataGridAppApplyColumnLayoutPayload, DataGridAppColumnLayoutDraftColumn, DataGridAppColumnLayoutPanelItem, DataGridAppColumnLayoutVisibilityPatch, } from "./columnLayoutPanel.types.js"`
+- `export { createDataGridAppHistoryOperationPayload, useDataGridAppIntentHistory, type DataGridAppHistorySnapshotBudget, type DataGridAppHistorySnapshotBudgetResult, type DataGridAppHistoryOperationKind, type DataGridAppHistoryOperationPayload, type DataGridAppHistoryOperationScope, type DataGridAppHistoryRestorationCell, type DataGridAppHistoryRestorationState, type DataGridAppRowSnapshot, type UseDataGridAppIntentHistoryOptions, type UseDataGridAppIntentHistoryResult, } from "./useDataGridAppIntentHistory.js"`
+- `export { createDataGridAppRowHeightMetrics, type DataGridAppRowHeightMutation, type DataGridAppRowHeightMetrics, type DataGridAppRowHeightMetricsOptions, } from "./dataGridRowHeightMetrics.js"`
+- `export { restoreDataGridFocus, type RestoreDataGridFocusOptions, } from "./dataGridFocusRestore.js"`
+- `export { useDataGridAppActiveCellViewport, type UseDataGridAppActiveCellViewportOptions, type UseDataGridAppActiveCellViewportResult, } from "./useDataGridAppActiveCellViewport.js"`
+- `export { useDataGridAppAdvancedFilterBuilder, type UseDataGridAppAdvancedFilterBuilderResult, } from "./useDataGridAppAdvancedFilterBuilder.js"`
+- `export { useDataGridAppCellSelection, type DataGridAppCellCoord, type DataGridAppSelectionAnchorLike, type UseDataGridAppCellSelectionOptions, type UseDataGridAppCellSelectionResult, } from "./useDataGridAppCellSelection.js"`
+- `export { useDataGridAppClipboard, type DataGridAppPasteOptions, type DataGridAppPendingClipboardEdge, type DataGridAppPendingClipboardOperation, type DataGridClipboardPasteResult, type DataGridClipboardPasteRejection, type DataGridClipboardPasteRejectionReason, type DataGridClipboardPasteResultStatus, type DataGridAppServerClipboardOperations, type UseDataGridAppClipboardOptions, type UseDataGridAppClipboardResult, } from "./useDataGridAppClipboard.js"`
+- `export { useDataGridAppColumnLayoutPanel, type UseDataGridAppColumnLayoutPanelResult, } from "./useDataGridAppColumnLayoutPanel.js"`
+- `export { useDataGridAppControls, type DataGridAppMode, type DataGridAppPivotViewMode, type DataGridAppRowHeightMode, type DataGridAppRowRenderMode, type DataGridAppSortModel, type UseDataGridAppControlsOptions, type UseDataGridAppControlsResult, } from "./useDataGridAppControls.js"`
+- `export { useDataGridAppDiagnosticsPanel, type UseDataGridAppDiagnosticsPanelResult, } from "./useDataGridAppDiagnosticsPanel.js"`
+- `export { useDataGridAppFill, type UseDataGridAppFillOptions, type UseDataGridAppFillResult, } from "./useDataGridAppFill.js"`
+- `export { useDataGridAppHeaderResize, type UseDataGridAppHeaderResizeOptions, type UseDataGridAppHeaderResizeResult, } from "./useDataGridAppHeaderResize.js"`
+- `export { useDataGridAppInlineEditing, type UseDataGridAppInlineEditingOptions, type UseDataGridAppInlineEditingResult, } from "./useDataGridAppInlineEditing.js"`
+- `export { useDataGridAppInteractionController, type UseDataGridAppInteractionControllerOptions, type UseDataGridAppInteractionControllerResult, } from "./useDataGridAppInteractionController.js"`
+- `export { useDataGridAppModeMeta, type UseDataGridAppModeMetaOptions, type UseDataGridAppModeMetaResult, } from "./useDataGridAppModeMeta.js"`
+- `export { useDataGridAppRowPresentation, type UseDataGridAppRowPresentationOptions, type UseDataGridAppRowPresentationResult, } from "./useDataGridAppRowPresentation.js"`
+- `export { useDataGridAppRowSelection, type UseDataGridAppRowSelectionOptions, type UseDataGridAppRowSelectionResult, } from "./useDataGridAppRowSelection.js"`
+- `export { useDataGridAppRowSizing, type UseDataGridAppRowSizingOptions, type UseDataGridAppRowSizingResult, } from "./useDataGridAppRowSizing.js"`
+- `export { useDataGridAppRuntimeSync, type UseDataGridAppRuntimeSyncOptions, } from "./useDataGridAppRuntimeSync.js"`
+- `export { useDataGridAppSelection, type UseDataGridAppSelectionOptions, type UseDataGridAppSelectionResult, } from "./useDataGridAppSelection.js"`
+- `export { useDataGridAppViewport, type UseDataGridAppViewportOptions, type UseDataGridAppViewportResult, } from "./useDataGridAppViewport.js"`
+- `export { useDataGridAppViewportLifecycle, type UseDataGridAppViewportLifecycleOptions, } from "./useDataGridAppViewportLifecycle.js"`
 
-Declaration graph hash: `aefcbdaae531bf77fdc1b63dd07029e2cbce5dcc1711d5f914986b283cf385f5`
+Declaration graph hash: `eb91e85c546518fbcee726ad931daafa34d090fc0b78c8204df0a315927c93e8`
 
 ### ./headless/app/worker
 
 Entrypoint exports:
 
-- `export { useDataGridAppRuntime, type DataGridAppRuntimeMode, type UseDataGridAppRuntimeOptions, type UseDataGridAppRuntimeResult, } from "./useDataGridAppRuntime"`
+- `export { useDataGridAppRuntime, type DataGridAppRuntimeMode, type UseDataGridAppRuntimeOptions, type UseDataGridAppRuntimeResult, } from "./useDataGridAppRuntime.js"`
 
-Declaration graph hash: `5086b0a9d609c2162b1f00a9596991c9a2e4729dd9e0508ee49c355ddee7b24f`
+Declaration graph hash: `21c0fd6f4c3ff3ecf8ba91f95b308083f4a50229b604f606275b48238af5f42f`
 
 ### ./internal
 
 Entrypoint exports:
 
-- `export type { AnyDataGridTableStageContext, DataGridTableStageContextSource, DataGridTableStageSectionKey, } from "./stage/dataGridTableStageContext"`
+- `export type { AnyDataGridTableStageContext, DataGridTableStageContextSource, DataGridTableStageSectionKey, } from "./stage/dataGridTableStageContext.js"`
 - `export type { BuildDataGridChromePaneModelInput, BuildDataGridChromeRenderModelInput, DataGridChromeBand, DataGridChromeLine, DataGridChromePaneModel, DataGridChromeRenderModel, DataGridChromeRowBand, DataGridChromeRowMetric, DataGridChromeVisibleRange, } from "@affino/datagrid-chrome"`
-- `export type { DataGridAppClientRowModelOptions, DataGridAppCellRenderer, DataGridAppCellRendererContext, DataGridAppGroupCellRenderer, DataGridAppGroupCellRendererContext, DataGridAppCellRendererInteractiveContext, DataGridAppRowSurfaceContext, DataGridAppRowSurfaceKind, DataGridAppColumnInput, DataGridAppFormulaRuntimeOptions, ResolveDataGridFormulaRowModelOptionsInput, } from "./config/dataGridFormulaOptions"`
-- `export type { DataGridAppInspectorPanel, DataGridAppToolbarModule, } from "./host/DataGridModuleHost"`
-- `export type { DataGridAppViewMode, DataGridGanttBarFrame, DataGridGanttBarLayout, DataGridGanttCriticalTaskNode, DataGridGanttDependencyPath, DataGridGanttDependencyRef, DataGridGanttDependencyType, DataGridGanttHorizontalAlign, DataGridGanttOptions, DataGridGanttProp, DataGridGanttRowEditPatch, DataGridGanttTimelineState, DataGridGanttZoomLevel, DataGridResolvedGanttOptions, DataGridResolvedWorkingCalendar, DataGridTimelineHorizontalAlign, DataGridTimelineLine, DataGridTimelineModel, DataGridTimelineRange, DataGridTimelineRenderModels, DataGridTimelineSegment, DataGridTimelineSpan, DataGridTimelineViewport, DataGridWorkingCalendar, BuildDataGridTimelineRenderModelsInput, ResolveDataGridTimelineRangeInput, } from "./gantt/dataGridGantt"`
-- `export type { DataGridBuiltInToolbarItem, DataGridToolbarActionOptions, DataGridToolbarAlignment, DataGridToolbarItemPlacement, DataGridToolbarLayoutOptions, DataGridToolbarLayoutProp, } from "./config/dataGridToolbarLayout"`
-- `export type { DataGridChromeDensity, DataGridChromeOptions, DataGridChromeProp, DataGridResolvedChromeOptions, DataGridToolbarPlacement, } from "./config/dataGridChrome"`
-- `export type { DataGridColumnReorderOptions, DataGridColumnReorderProp, } from "./config/dataGridColumnReorder"`
-- `export type { DataGridElementRefHandler, DataGridPendingEdge, DataGridTableMode, DataGridTableRow, DataGridTableStageCustomOverlay, DataGridTableStageSectionedProps, DataGridTableStageProps, UseDataGridTableStageBindingsOptions, } from "./stage/dataGridTableStage.types"`
-- `export type { DataGridRowReorderOptions, DataGridRowReorderProp, } from "./config/dataGridRowReorder"`
-- `export type { UseDataGridAppRowModelOptions, UseDataGridAppRowModelResult, } from "./useDataGridAppRowModel"`
-- `export { DATA_GRID_HIERARCHY_COLUMN_ID, type DataGridColumnId, type GroupingPresentationOptions, type HierarchyColumnOptions, } from "./config/dataGridGroupingPresentation"`
+- `export type { DataGridAppClientRowModelOptions, DataGridAppCellRenderer, DataGridAppCellRendererContext, DataGridAppGroupCellRenderer, DataGridAppGroupCellRendererContext, DataGridAppCellRendererInteractiveContext, DataGridAppRowSurfaceContext, DataGridAppRowSurfaceKind, DataGridAppColumnInput, DataGridAppFormulaRuntimeOptions, ResolveDataGridFormulaRowModelOptionsInput, } from "./config/dataGridFormulaOptions.js"`
+- `export type { DataGridAppInspectorPanel, DataGridAppToolbarModule, } from "./host/DataGridModuleHost.js"`
+- `export type { DataGridAppViewMode, DataGridGanttBarFrame, DataGridGanttBarLayout, DataGridGanttCriticalTaskNode, DataGridGanttDependencyPath, DataGridGanttDependencyRef, DataGridGanttDependencyType, DataGridGanttHorizontalAlign, DataGridGanttOptions, DataGridGanttProp, DataGridGanttRowEditPatch, DataGridGanttTimelineState, DataGridGanttZoomLevel, DataGridResolvedGanttOptions, DataGridResolvedWorkingCalendar, DataGridTimelineHorizontalAlign, DataGridTimelineLine, DataGridTimelineModel, DataGridTimelineRange, DataGridTimelineRenderModels, DataGridTimelineSegment, DataGridTimelineSpan, DataGridTimelineViewport, DataGridWorkingCalendar, BuildDataGridTimelineRenderModelsInput, ResolveDataGridTimelineRangeInput, } from "./gantt/dataGridGantt.js"`
+- `export type { DataGridBuiltInToolbarItem, DataGridToolbarActionOptions, DataGridToolbarAlignment, DataGridToolbarItemPlacement, DataGridToolbarLayoutOptions, DataGridToolbarLayoutProp, } from "./config/dataGridToolbarLayout.js"`
+- `export type { DataGridChromeDensity, DataGridChromeOptions, DataGridChromeProp, DataGridResolvedChromeOptions, DataGridToolbarPlacement, } from "./config/dataGridChrome.js"`
+- `export type { DataGridColumnReorderOptions, DataGridColumnReorderProp, } from "./config/dataGridColumnReorder.js"`
+- `export type { DataGridElementRefHandler, DataGridPendingEdge, DataGridTableMode, DataGridTableRow, DataGridTableStageCustomOverlay, DataGridTableStageSectionedProps, DataGridTableStageProps, UseDataGridTableStageBindingsOptions, } from "./stage/dataGridTableStage.types.js"`
+- `export type { DataGridRowReorderOptions, DataGridRowReorderProp, } from "./config/dataGridRowReorder.js"`
+- `export type { UseDataGridAppRowModelOptions, UseDataGridAppRowModelResult, } from "./useDataGridAppRowModel.js"`
+- `export { DATA_GRID_HIERARCHY_COLUMN_ID, type DataGridColumnId, type GroupingPresentationOptions, type HierarchyColumnOptions, } from "./config/dataGridGroupingPresentation.js"`
 - `export { buildDataGridChromePaneModel, buildDataGridChromeRenderModel, } from "@affino/datagrid-chrome"`
-- `export { buildDataGridTimelineRenderModels, normalizeDataGridGanttOptions, resolveDataGridTimelineRange, } from "./gantt/dataGridGantt"`
-- `export { createDataGridTableStageContext, createDataGridTableStageContextFromProps, dataGridTableStageContextKey, provideDataGridTableStageContext, useDataGridTableStageCellsSection, useDataGridTableStageColumnsSection, useDataGridTableStageContext, useDataGridTableStageEditingSection, useDataGridTableStageInteractionSection, useDataGridTableStageLayoutSection, useDataGridTableStageMode, useDataGridTableStageRowHeightMode, useDataGridTableStageRowsSection, useDataGridTableStageSection, useDataGridTableStageSelectionSection, useDataGridTableStageViewportSection, } from "./stage/dataGridTableStageContext"`
-- `export { dataGridAppRootElementKey } from "./dataGridAppContext"`
-- `export { dataGridGanttStageKey } from "./gantt/dataGridGanttStageContext"`
-- `export { default as DataGridAdvancedFilterPopover } from "./overlays/DataGridAdvancedFilterPopover.vue"`
-- `export { default as DataGridDefaultRenderer } from "./host/DataGridDefaultRenderer"`
-- `export { default as DataGridFindReplacePopover } from "./overlays/DataGridFindReplacePopover.vue"`
-- `export { default as DataGridGanttStage } from "./gantt/DataGridGanttStage.vue"`
-- `export { default as DataGridModuleHost } from "./host/DataGridModuleHost"`
-- `export { default as DataGridTableStage } from "./stage/DataGridTableStage.vue"`
-- `export { readDataGridOverlayThemeVars } from "./overlays/dataGridOverlayThemeVars"`
-- `export { resolveDataGridChrome } from "./config/dataGridChrome"`
-- `export { resolveDataGridColumnReorder } from "./config/dataGridColumnReorder"`
-- `export { resolveDataGridFormulaRowModelOptions } from "./config/dataGridFormulaOptions"`
-- `export { resolveDataGridRowReorder } from "./config/dataGridRowReorder"`
-- `export { useDataGridAppRowModel } from "./useDataGridAppRowModel"`
-- `export { useDataGridTableStageBindings } from "./stage/useDataGridTableStageBindings"`
-- `export { useDataGridTableStageRuntime } from "./stage/useDataGridTableStageRuntime"`
+- `export { buildDataGridTimelineRenderModels, normalizeDataGridGanttOptions, resolveDataGridTimelineRange, } from "./gantt/dataGridGantt.js"`
+- `export { createDataGridTableStageContext, createDataGridTableStageContextFromProps, dataGridTableStageContextKey, provideDataGridTableStageContext, useDataGridTableStageCellsSection, useDataGridTableStageColumnsSection, useDataGridTableStageContext, useDataGridTableStageEditingSection, useDataGridTableStageInteractionSection, useDataGridTableStageLayoutSection, useDataGridTableStageMode, useDataGridTableStageRowHeightMode, useDataGridTableStageRowsSection, useDataGridTableStageSection, useDataGridTableStageSelectionSection, useDataGridTableStageViewportSection, } from "./stage/dataGridTableStageContext.js"`
+- `export { dataGridAppRootElementKey } from "./dataGridAppContext.js"`
+- `export { dataGridGanttStageKey } from "./gantt/dataGridGanttStageContext.js"`
+- `export { default as DataGridAdvancedFilterPopover } from "./overlays/DataGridAdvancedFilterPopover.vue.js"`
+- `export { default as DataGridDefaultRenderer } from "./host/DataGridDefaultRenderer.js"`
+- `export { default as DataGridFindReplacePopover } from "./overlays/DataGridFindReplacePopover.vue.js"`
+- `export { default as DataGridGanttStage } from "./gantt/DataGridGanttStage.vue.js"`
+- `export { default as DataGridModuleHost } from "./host/DataGridModuleHost.js"`
+- `export { default as DataGridTableStage } from "./stage/DataGridTableStage.vue.js"`
+- `export { readDataGridOverlayThemeVars } from "./overlays/dataGridOverlayThemeVars.js"`
+- `export { resolveDataGridChrome } from "./config/dataGridChrome.js"`
+- `export { resolveDataGridColumnReorder } from "./config/dataGridColumnReorder.js"`
+- `export { resolveDataGridFormulaRowModelOptions } from "./config/dataGridFormulaOptions.js"`
+- `export { resolveDataGridRowReorder } from "./config/dataGridRowReorder.js"`
+- `export { useDataGridAppRowModel } from "./useDataGridAppRowModel.js"`
+- `export { useDataGridTableStageBindings } from "./stage/useDataGridTableStageBindings.js"`
+- `export { useDataGridTableStageRuntime } from "./stage/useDataGridTableStageRuntime.js"`
 
-Declaration graph hash: `4e0ca30b5c50d8be7b7a86ad5f20513f8516c3e3323bd73cfda0887839dfc57a`
+Declaration graph hash: `4a84e8708398bc61499de9f7598b21fd525e101e142f8cf20174cc3b2fca1daf`
 
 ### ./quick-filter
 
 Entrypoint exports:
 
-- `export type { DataGridQuickFilterApplyMode, DataGridQuickFilterOptions, DataGridQuickFilterProp, DataGridResolvedQuickFilterOptions, } from "./config/dataGridQuickFilter"`
-- `export { default as DataGridQuickFilterInput } from "./host/DataGridQuickFilterInput"`
+- `export type { DataGridQuickFilterApplyMode, DataGridQuickFilterOptions, DataGridQuickFilterProp, DataGridResolvedQuickFilterOptions, } from "./config/dataGridQuickFilter.js"`
+- `export { default as DataGridQuickFilterInput } from "./host/DataGridQuickFilterInput.js"`
 
-Declaration graph hash: `7583a03ca4e0a51a77e23f703ab79c4abe8128570c6f544aebad33e2bb269879`
+Declaration graph hash: `14b5a0b78b956a407746d6daff0b162d41722306292a909031f3227b29bee56d`
 
 ### ./stable
 
 Entrypoint exports:
 
-- `export * from "./public"`
+- `export * from "./public.js"`
 
-Declaration graph hash: `f85c589c64b9e273273ecf53c1e5334df8b8b73da06f57145d94c073ef88b631`
+Declaration graph hash: `83193cbf4e1ccc8ff00dbbe0f3059a139a29dfce95ba1f1af05b057b266aff78`
 
 ### ./worker
 
@@ -566,26 +567,26 @@ Source package: `packages/datagrid-orchestration`
 
 Entrypoint exports:
 
-- `export * from "./accessibility"`
-- `export * from "./cells"`
-- `export * from "./clipboard"`
-- `export * from "./columns"`
-- `export * from "./contextMenu"`
-- `export * from "./contracts"`
-- `export * from "./editing"`
-- `export * from "./fill"`
-- `export * from "./grouping"`
-- `export * from "./headers"`
-- `export * from "./history"`
-- `export * from "./navigation"`
-- `export * from "./pointer"`
-- `export * from "./rows"`
-- `export * from "./runtime"`
-- `export * from "./scrolling"`
-- `export * from "./selection"`
-- `export * from "./viewport"`
+- `export * from "./accessibility/index.js"`
+- `export * from "./cells/index.js"`
+- `export * from "./clipboard/index.js"`
+- `export * from "./columns/index.js"`
+- `export * from "./contextMenu/index.js"`
+- `export * from "./contracts/index.js"`
+- `export * from "./editing/index.js"`
+- `export * from "./fill/index.js"`
+- `export * from "./grouping/index.js"`
+- `export * from "./headers/index.js"`
+- `export * from "./history/index.js"`
+- `export * from "./navigation/index.js"`
+- `export * from "./pointer/index.js"`
+- `export * from "./rows/index.js"`
+- `export * from "./runtime/index.js"`
+- `export * from "./scrolling/index.js"`
+- `export * from "./selection/index.js"`
+- `export * from "./viewport/index.js"`
 
-Declaration graph hash: `0d304c9785fc46b9cccc8b7424fdcc76b2acb9f33a414d16f2c2cae737f94b18`
+Declaration graph hash: `2c2d8992c24e1c03762af8e7ff640aa6391a479c4640cb5090a155cc350f9aae`
 
 ## @affino/datagrid-server-adapters
 

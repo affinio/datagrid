@@ -1151,6 +1151,96 @@ test.describe("sandbox interaction contracts (adapted from affinio datagrid inte
     await expect(stage).not.toHaveClass(/grid-stage--scrolling/)
   })
 
+  test("virtualized edit after scrolling targets the first row identity", async ({ page }, testInfo) => {
+    await gotoSandboxRoute(page, "/vue/base-grid?rows=100&cols=10")
+    const stage = page.locator(".grid-stage:visible").first()
+    const viewport = page.locator(".grid-stage:visible .grid-body-shared-vertical-scroll-shell, .grid-stage:visible .grid-body-viewport.table-wrap").first()
+    await expect(stage).toBeVisible({ timeout: 20_000 })
+    await expect(viewport).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText("Rows in model: 100", { exact: true })).toBeVisible()
+    await expect(page.getByText("Columns: 10", { exact: true })).toBeVisible()
+    expect(await page.locator(".grid-row[data-row-index]").count()).toBeLessThan(100)
+    await page.evaluate(() => {
+      ;(window as Window & { __cellTargets?: unknown[] }).__cellTargets = []
+      document.addEventListener("dblclick", event => {
+        const cell = (event.target as HTMLElement | null)?.closest(".grid-cell[data-row-index][data-column-index]")
+        ;(window as Window & { __cellTargets?: unknown[] }).__cellTargets?.push({
+          eventTarget: (event.target as HTMLElement | null)?.tagName,
+          rowId: cell?.getAttribute("data-row-id"),
+          rowIndex: cell?.getAttribute("data-row-index"),
+          columnKey: cell?.getAttribute("data-column-key"),
+        })
+      }, true)
+    })
+
+    const target = (rowIndex: number) => stage.locator(`.grid-cell[data-row-index="${rowIndex}"][data-column-key="amount"]`).first()
+    const initial = target(0)
+    const firstRowId = await initial.getAttribute("data-row-id")
+    const adjacent = target(1)
+    const adjacentRowId = await adjacent.getAttribute("data-row-id")
+    const adjacentValue = (await adjacent.innerText()).trim()
+    const identities: Array<Record<string, unknown>> = []
+
+    // Verify ordinary initial editing before exercising recycled cells.
+    await target(2).dblclick()
+    const initialEditor = target(2).locator("input.cell-editor-input").first()
+    await expect(initialEditor).toBeVisible()
+    await initialEditor.fill("12345")
+    await initialEditor.press("Enter")
+    await expect(target(2)).toContainText("12,345")
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
+      await expect.poll(async () => Number(await target(99).getAttribute("data-row-index"))).toBe(99)
+      await viewport.evaluate(element => { element.scrollTop = 0 })
+      await expect(initial).toBeVisible()
+      await expect(stage).not.toHaveClass(/grid-stage--scrolling/)
+      await initial.dblclick()
+      const editor = initial.locator("input.cell-editor-input").first()
+      const focusState = await page.evaluate(() => ({
+        activeTag: document.activeElement?.tagName,
+        activeClass: (document.activeElement as HTMLElement | null)?.className,
+        activeRowId: (document.activeElement as HTMLElement | null)?.closest(".grid-cell")?.getAttribute("data-row-id"),
+        activeRowIndex: (document.activeElement as HTMLElement | null)?.closest(".grid-cell")?.getAttribute("data-row-index"),
+        targets: (window as Window & { __cellTargets?: unknown[] }).__cellTargets,
+      }))
+      identities.push(focusState)
+      if (await editor.count() === 0) {
+        await testInfo.attach("virtualized-cell-target-failure.json", {
+          body: JSON.stringify({ focusState, cell: await initial.evaluate(element => ({
+            rowId: element.getAttribute("data-row-id"),
+            rowIndex: element.getAttribute("data-row-index"),
+            columnKey: element.getAttribute("data-column-key"),
+            ariaDisabled: element.getAttribute("aria-disabled"),
+            text: element.textContent,
+          })) }, null, 2),
+          contentType: "application/json",
+        })
+      }
+      if (!(await editor.isVisible())) {
+        throw new Error(`Post-scroll edit target trace: ${JSON.stringify({ focusState, cell: await initial.evaluate(element => ({
+          rowId: element.getAttribute("data-row-id"),
+          rowIndex: element.getAttribute("data-row-index"),
+          columnKey: element.getAttribute("data-column-key"),
+          ariaDisabled: element.getAttribute("aria-disabled"),
+          text: element.textContent,
+        })) })}`)
+      }
+      const distinctive = String(56_000 + attempt)
+      await editor.fill(distinctive)
+      await editor.press("Enter")
+      await expect(initial).toContainText((56_000 + attempt).toLocaleString("en-GB"))
+      await expect(adjacent).toHaveText(adjacentValue)
+      expect(await initial.getAttribute("data-row-id")).toBe(firstRowId)
+      expect(await adjacent.getAttribute("data-row-id")).toBe(adjacentRowId)
+    }
+
+    await testInfo.attach("virtualized-cell-target-identities.json", {
+      body: JSON.stringify({ firstRowId, adjacentRowId, identities }, null, 2),
+      contentType: "application/json",
+    })
+  })
+
   test("additive selection ranges remount after horizontal virtualization", async ({ page }) => {
     await gotoSandboxRoute(page, "/vue/base-grid")
 
