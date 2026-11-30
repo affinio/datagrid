@@ -19,6 +19,7 @@
     :style="layout.stageStyle"
   >
     <DataGridTableStageHeader
+      v-if="props.showHeader !== false"
       :row-group-id="headerRowGroupId"
       :pane-layout-style="paneLayoutStyle"
       :left-pane-style="leftPaneStyle"
@@ -103,7 +104,7 @@
         :style="[paneLayoutStyle, sharedVerticalScrollStyle]"
         data-datagrid-scroll-owner="shared-vertical"
         role="grid"
-        :aria-owns="headerRowGroupId"
+        :aria-owns="props.showHeader !== false ? headerRowGroupId : undefined"
         :aria-rowcount="gridAriaRowCount"
         :aria-colcount="gridAriaColumnCount"
         aria-multiselectable="true"
@@ -380,6 +381,7 @@ const EMPTY_COLUMN_MENU_CUSTOM_ITEMS = Object.freeze([]) as readonly DataGridCol
 const DEFAULT_COLUMN_MENU_MAX_FILTER_VALUES = 120
 
 const props = defineProps({
+  showHeader: { type: Boolean, default: true },
   mode: {
     type: String as PropType<DataGridTableStageProps<Record<string, unknown>>["mode"]>,
     required: true,

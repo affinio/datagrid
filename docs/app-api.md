@@ -13,6 +13,7 @@ This page documents the public surface of DataGrid from @affino/datagrid-vue. It
 | rows-update-mode | "replace" or "patch" handling for reactive row updates. |
 | client-row-model-options | Client row-model options such as resolveRowId. |
 | columns | Column definitions. Each column normally has key and label. |
+| show-header | Whether the column header row is rendered. Defaults to `true`; when `false`, the body uses the freed space. Sorting can still be controlled through the sort model or grid API, and selection and keyboard navigation remain available in body cells. |
 | external-filter-indicators | Active filter conditions owned by the host app; shown in the matching header with a plain-text tooltip and included in its accessible label. |
 | computed-fields / formulas | Computed and formula-backed field definitions. |
 | formula-functions | Named formula function registry. |

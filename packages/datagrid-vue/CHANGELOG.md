@@ -1,5 +1,15 @@
 # @affino/datagrid-vue
 
+## 0.18.1
+
+### Added
+
+- Add the public `showHeader` prop to hide the column header while preserving body selection and keyboard navigation.
+
+### Validation
+
+- Focused header visibility contract test and Vue package type-check.
+
 ## 0.18.0
 
 ### Added

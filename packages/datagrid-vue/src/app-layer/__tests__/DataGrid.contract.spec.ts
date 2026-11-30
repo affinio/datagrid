@@ -979,6 +979,52 @@ describe("DataGrid app facade contract", () => {
     expect(publicProps).toContain("cellClass")
     expect(publicProps).toContain("cellStyle")
     expect(publicProps).toContain("externalFilterIndicators")
+    expect(publicProps).toContain("showHeader")
+  })
+
+  it("supports hiding and restoring the column header without changing body interactions", async () => {
+    const wrapper = mount(DataGrid, {
+      attachTo: document.body,
+      props: {
+        rows: [{ rowId: "a", name: "Alpha" }, { rowId: "b", name: "Beta" }],
+        columns: [{ key: "name", field: "name", sortable: true }],
+      },
+    })
+    try {
+      await flushRuntimeTasks()
+      expect(wrapper.find(".grid-header-shell").exists()).toBe(true)
+      expect(wrapper.find(".grid-body-shared-vertical-scroll-shell").exists()).toBe(true)
+      expect(wrapper.findAll(".grid-body-viewport .grid-row")).toHaveLength(2)
+
+      await wrapper.setProps({ showHeader: false })
+      await flushRuntimeTasks()
+      expect(wrapper.find(".grid-header-shell").exists()).toBe(false)
+      expect(wrapper.find(".grid-body-shared-vertical-scroll-shell").exists()).toBe(true)
+      expect(wrapper.find(".grid-body-shared-vertical-scroll-shell").attributes("aria-owns")).toBeUndefined()
+      expect(wrapper.findAll(".grid-body-viewport .grid-row")).toHaveLength(2)
+      expect(wrapper.find('[role="grid"]').exists()).toBe(true)
+
+      const api = (wrapper.vm as unknown as DataGridInstance<{ rowId: string; name: string }>).getApi()
+      if (!api) throw new Error("DataGrid API did not mount")
+      api.rows.setSortModel([{ key: "name", direction: "desc" }])
+      await flushRuntimeTasks()
+      expect(api.rows.get(0)?.rowId).toBe("b")
+
+      await queryBodyCell(wrapper, 0, 0).trigger("mousedown", { button: 0, clientX: 12, clientY: 12 })
+      await flushRuntimeTasks()
+      const viewport = queryGridKeyboardViewport(wrapper)
+      await viewport.trigger("keydown", { key: "ArrowDown" })
+      await flushRuntimeTasks()
+      expect(queryBodyCell(wrapper, 1, 0).classes()).toContain("grid-cell--selection-anchor")
+
+      await wrapper.setProps({ showHeader: true })
+      await flushRuntimeTasks()
+      expect(wrapper.find(".grid-header-shell").exists()).toBe(true)
+      expect(wrapper.findAll(".grid-body-viewport .grid-row")).toHaveLength(2)
+    } finally {
+      wrapper.unmount()
+      document.body.replaceChildren()
+    }
   })
 
   it("renders external filter indicators without replacing header accessibility state", async () => {

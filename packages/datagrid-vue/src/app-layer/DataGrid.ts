@@ -600,6 +600,11 @@ function mergeVirtualizationProps(
 }
 
 const dataGridProps = {
+  /** Controls whether the column header row is rendered. Defaults to true. */
+  showHeader: {
+    type: Boolean,
+    default: true,
+  },
   rows: {
     type: Array as PropType<readonly unknown[]>,
     default: () => [],
@@ -1980,6 +1985,7 @@ const DataGridRuntimeComponent = defineComponent({
 
     return (): VNode => {
       const defaultRendererProps = {
+        showHeader: props.showHeader,
         mode: inferredMode.value,
         rows: props.rows as readonly Record<string, unknown>[],
         runtime: dataGridRef.value?.runtime ?? null,
