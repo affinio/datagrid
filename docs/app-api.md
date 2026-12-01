@@ -14,6 +14,7 @@ This page documents the public surface of DataGrid from @affino/datagrid-vue. It
 | client-row-model-options | Client row-model options such as resolveRowId. |
 | columns | Column definitions. Each column normally has key and label. |
 | show-header | Whether the column header row is rendered. Defaults to `true`; when `false`, the body uses the freed space. Sorting can still be controlled through the sort model or grid API, and selection and keyboard navigation remain available in body cells. |
+| column-resize-handle | Where column resize handles are rendered. Defaults to `header`; set to `body-boundary` to expose focusable resize separators at body cell boundaries, including when `show-header` is `false`. |
 | external-filter-indicators | Active filter conditions owned by the host app; shown in the matching header with a plain-text tooltip and included in its accessible label. |
 | computed-fields / formulas | Computed and formula-backed field definitions. |
 | formula-functions | Named formula function registry. |
@@ -271,7 +272,7 @@ cannot be canceled and therefore still blocks restore.
 | cell-change | Cell mutation notification. |
 | cell-edit | { rowId, columnKey, oldValue, newValue, patch }. |
 | data-change | `{ source, edits }` for successfully applied row value changes; one event per call, coalesced inside `rows.batchMutations()`. |
-| selection-change | Cell/range selection snapshot change. |
+| selection-change | Cell/range selection snapshot change from pointer or keyboard interaction, including the current `snapshot.activeCell.rowId` when available. |
 | row-selection-change | Full-row selection snapshot change. |
 | update:state | New unified state snapshot or null. |
 | update:row-selection-state | Controlled row-selection snapshot. |

@@ -27,6 +27,7 @@ export {
 export type {
   DataGridCellClassResolver,
   DataGridCellStyleResolver,
+  DataGridColumnResizeHandle,
   DataGridComponent,
   DataGridComponentFor,
   DataGridCellEditEvent,

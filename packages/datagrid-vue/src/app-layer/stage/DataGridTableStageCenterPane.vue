@@ -209,6 +209,16 @@
             :content-key="resolveBodyCellContentKey(row, column)"
             :content="renderApi.renderResolvedCellContent(row, viewportRowOffset, column, columnIndex)"
           />
+          <DataGridBodyColumnResizeHandle
+            v-if="isBodyColumnResizeHandleVisible(column, columnIndex)"
+            :column-key="column.key"
+            :column-label="String(column.column.label ?? column.key)"
+            :width="column.width ?? 140"
+            :min-width="Math.max(80, column.column.minWidth ?? 0)"
+            :max-width="column.column.maxWidth ?? 640"
+            :start-resize="columns.startResize"
+            :resize-by-keyboard="columns.resizeColumnByKeyboard ?? (() => false)"
+          />
         </div>
         <div
           v-if="rightColumnSpacerWidth > 0"
@@ -265,6 +275,7 @@ import {
   resolveDataGridPerfNow,
 } from "../perf/dataGridPerfTrace"
 import DataGridCellContentRenderer from "./DataGridCellContentRenderer"
+import DataGridBodyColumnResizeHandle from "./DataGridBodyColumnResizeHandle.vue"
 import DataGridTableStageOverlayLayer from "./DataGridTableStageOverlayLayer.vue"
 import {
   useDataGridTableStageColumnsSection,
@@ -318,6 +329,10 @@ const props = defineProps({
   rowKeyMode: {
     type: String as PropType<DataGridTableStageBodyRowKeyMode>,
     default: "row",
+  },
+  columnResizeHandle: {
+    type: String as PropType<"header" | "body-boundary">,
+    default: "header",
   },
   topSpacerHeight: {
     type: Number,
@@ -545,6 +560,11 @@ const renderedColumnSlots = computed(() => renderedCenterColumns.value.map(colum
   column,
   columnIndex: renderApi.value.columnIndexByKey(column.key),
 })))
+function isBodyColumnResizeHandleVisible(column: DataGridTableStageBodyColumn, columnIndex: number): boolean {
+  return props.columnResizeHandle === "body-boundary"
+    && column.column.meta?.isSystem !== true
+    && columnIndex < columns.value.visibleColumns.length - 1
+}
 const renderedBodyRowSlots = computed(() => {
   const stickyIndex = props.stickyRow?.placement.sourceIndex
   const slots = displayRows.value.map((row, rowOffset) => {

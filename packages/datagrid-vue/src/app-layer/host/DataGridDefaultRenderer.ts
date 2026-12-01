@@ -886,6 +886,10 @@ interface RendererServerHistoryDataSourceLike {
 export default defineComponent({
   name: "DataGridDefaultRenderer",
   props: {
+    columnResizeHandle: {
+      type: String as PropType<"header" | "body-boundary">,
+      default: "header",
+    },
     showHeader: {
       type: Boolean,
       default: true,
@@ -5320,6 +5324,7 @@ export default defineComponent({
     const stageProps = computed(() => ({
       ...tableStageProps.value,
       showHeader: props.showHeader,
+      columnResizeHandle: props.columnResizeHandle,
       externalFilterIndicators: props.externalFilterIndicators,
       customOverlays: props.customOverlays,
       emptyState: emptyState.value,

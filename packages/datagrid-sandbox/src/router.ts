@@ -17,6 +17,8 @@ import ThemeCanvasGridFixture from "./components/ThemeCanvasGridFixture.vue"
 import DataGridHeightFixture from "./components/DataGridHeightFixture.vue"
 import DataGridSizingModesFixture from "./components/DataGridSizingModesFixture.vue"
 import DataGridViewportEmptyStateFixture from "./components/DataGridViewportEmptyStateFixture.vue"
+import DataGridSelectionChangeFixture from "./components/DataGridSelectionChangeFixture.vue"
+import DataGridBodyResizeFixture from "./components/DataGridBodyResizeFixture.vue"
 import StatePersistenceDemo from "./components/StatePersistenceDemo.vue"
 import ColumnFlexStressDemo from "./components/ColumnFlexStressDemo.vue"
 import WorldMapDemo from "./features/world-map/WorldMapDemo.vue"
@@ -44,6 +46,14 @@ const routes = [
   {
     path: "/vue/theme-canvas-grid",
     component: ThemeCanvasGridFixture,
+  },
+  {
+    path: "/vue/selection-change-contract",
+    component: DataGridSelectionChangeFixture,
+  },
+  {
+    path: "/vue/body-resize-contract",
+    component: DataGridBodyResizeFixture,
   },
   {
     path: "/vue/height-sizing-grid",

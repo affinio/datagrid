@@ -21,6 +21,7 @@
     <DataGridTableStageHeader
       v-if="props.showHeader !== false"
       :row-group-id="headerRowGroupId"
+      :column-resize-handle="props.columnResizeHandle"
       :pane-layout-style="paneLayoutStyle"
       :left-pane-style="leftPaneStyle"
       :right-pane-style="rightPaneStyle"
@@ -52,12 +53,14 @@
     >
       <DataGridTableStagePinnedPane
         :pane="leftPinnedTopPane"
+        :column-resize-handle="props.columnResizeHandle"
         :render-api="pinnedPaneRenderApi"
         :handle-context-menu="onViewportContextMenu"
         :perf-trace-enabled="perfTraceEnabled"
       />
 
       <DataGridTableStageCenterPane
+        :column-resize-handle="props.columnResizeHandle"
         :display-rows="rows.pinnedTopRows"
         :runtime-revision="rows.runtimeRevision"
         :body-rows-revision="rows.displayRowsRevision"
@@ -81,6 +84,7 @@
 
       <DataGridTableStagePinnedPane
         :pane="rightPinnedTopPane"
+        :column-resize-handle="props.columnResizeHandle"
         :render-api="pinnedPaneRenderApi"
         :handle-context-menu="onViewportContextMenu"
         :perf-trace-enabled="perfTraceEnabled"
@@ -119,6 +123,7 @@
         />
         <DataGridTableStagePinnedPane
           :pane="bodyLeftPinnedPane"
+          :column-resize-handle="props.columnResizeHandle"
           :sticky-row="stickyBodyRowWithOverlay"
           :render-api="pinnedPaneRenderApi"
           :handle-context-menu="onViewportContextMenu"
@@ -130,6 +135,7 @@
         </DataGridTableStagePinnedPane>
 
         <DataGridTableStageCenterPane
+          :column-resize-handle="props.columnResizeHandle"
           :display-rows="rows.displayRows"
           :sticky-row="stickyBodyRowWithOverlay"
           viewport-class="grid-body-viewport grid-body-viewport--shared-vertical"
@@ -171,6 +177,7 @@
 
         <DataGridTableStagePinnedPane
           :pane="bodyRightPinnedPane"
+          :column-resize-handle="props.columnResizeHandle"
           :sticky-row="stickyBodyRow"
           :render-api="pinnedPaneRenderApi"
           :handle-context-menu="onViewportContextMenu"
@@ -204,6 +211,7 @@
       />
       <DataGridTableStagePinnedPane
         :pane="leftPinnedBottomPane"
+        :column-resize-handle="props.columnResizeHandle"
         :render-api="pinnedPaneRenderApi"
         :handle-context-menu="onViewportContextMenu"
         :perf-trace-enabled="perfTraceEnabled"
@@ -214,6 +222,7 @@
       </DataGridTableStagePinnedPane>
 
       <DataGridTableStageCenterPane
+        :column-resize-handle="props.columnResizeHandle"
         :display-rows="rows.pinnedBottomRows"
         :runtime-revision="rows.runtimeRevision"
         :body-rows-revision="rows.displayRowsRevision"
@@ -237,6 +246,7 @@
 
       <DataGridTableStagePinnedPane
         :pane="rightPinnedBottomPane"
+        :column-resize-handle="props.columnResizeHandle"
         :render-api="pinnedPaneRenderApi"
         :handle-context-menu="onViewportContextMenu"
         :perf-trace-enabled="perfTraceEnabled"
@@ -382,6 +392,7 @@ const DEFAULT_COLUMN_MENU_MAX_FILTER_VALUES = 120
 
 const props = defineProps({
   showHeader: { type: Boolean, default: true },
+  columnResizeHandle: { type: String as PropType<"header" | "body-boundary">, default: "header" },
   mode: {
     type: String as PropType<DataGridTableStageProps<Record<string, unknown>>["mode"]>,
     required: true,

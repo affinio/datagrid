@@ -223,6 +223,16 @@
             :content-key="resolvePaneCellContentKey(row, column)"
             :content="renderApi.renderResolvedCellContent(row, viewportRowOffset, column, columnIndex)"
           />
+          <DataGridBodyColumnResizeHandle
+            v-if="isBodyColumnResizeHandleVisible(column, columnIndex)"
+            :column-key="column.key"
+            :column-label="String(column.column.label ?? column.key)"
+            :width="column.width ?? 140"
+            :min-width="Math.max(80, column.column.minWidth ?? 0)"
+            :max-width="column.column.maxWidth ?? 640"
+            :start-resize="columns.startResize"
+            :resize-by-keyboard="columns.resizeColumnByKeyboard ?? (() => false)"
+          />
         </div>
       </div>
       <div v-if="(pane.bottomSpacerHeight ?? viewport.bottomSpacerHeight) > 0" class="grid-spacer" :style="{ height: `${pane.bottomSpacerHeight ?? viewport.bottomSpacerHeight}px` }" />
@@ -250,9 +260,11 @@ import {
   resolveDataGridPerfNow,
 } from "../perf/dataGridPerfTrace"
 import DataGridCellContentRenderer from "./DataGridCellContentRenderer"
+import DataGridBodyColumnResizeHandle from "./DataGridBodyColumnResizeHandle.vue"
 import DataGridTableStageOverlayLayer from "./DataGridTableStageOverlayLayer.vue"
 import {
   useDataGridTableStageEditingSection,
+  useDataGridTableStageColumnsSection,
   useDataGridTableStageLayoutMode,
   useDataGridTableStageMode,
   useDataGridTableStageRowsSection,
@@ -267,6 +279,10 @@ import type {
 } from "./dataGridTableStageBody.types"
 
 const props = defineProps({
+  columnResizeHandle: {
+    type: String as PropType<"header" | "body-boundary">,
+    default: "header",
+  },
   pane: {
     type: Object as PropType<DataGridTableStagePinnedPaneProps>,
     required: true,
@@ -293,6 +309,7 @@ const mode = useDataGridTableStageMode<Record<string, unknown>>()
 const layoutMode = useDataGridTableStageLayoutMode<Record<string, unknown>>()
 const viewport = useDataGridTableStageViewportSection<Record<string, unknown>>()
 const rows = useDataGridTableStageRowsSection<Record<string, unknown>>()
+const columns = useDataGridTableStageColumnsSection<Record<string, unknown>>()
 const editing = useDataGridTableStageEditingSection<Record<string, unknown>>()
 const handleContextMenu = props.handleContextMenu
 
@@ -328,6 +345,12 @@ const paneColumnSlots = computed(() => props.pane.columns.map((column, columnOff
   columnOffset,
   columnIndex: props.renderApi.columnIndexByKey(column.key),
 })))
+
+function isBodyColumnResizeHandleVisible(column: DataGridTableStageBodyColumn, columnIndex: number): boolean {
+  return props.columnResizeHandle === "body-boundary"
+    && column.column.meta?.isSystem !== true
+    && columnIndex < columns.value.visibleColumns.length - 1
+}
 
 function resolvePaneRowKey(row: DataGridTableStageBodyRow, rowOffset: number, isSticky = false): string {
   if (isSticky) return `sticky-${String(row.rowId)}-${props.pane.side}`

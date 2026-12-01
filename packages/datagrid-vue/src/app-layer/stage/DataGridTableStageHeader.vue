@@ -1,5 +1,5 @@
 <template>
-  <div :id="rowGroupId" ref="headerShellElement" class="grid-header-shell" role="rowgroup" :class="{ 'grid-header-shell--pivot-groups': hasHeaderGroups, 'grid-header-shell--filter-row': filterRowEnabled }" :style="paneLayoutStyle" @click.capture="resizeClickGuard.onHeaderClickCapture" @keydown="handleHeaderKeyboardNavigation">
+  <div :id="rowGroupId" ref="headerShellElement" class="grid-header-shell" role="rowgroup" :class="{ 'grid-header-shell--pivot-groups': hasHeaderGroups, 'grid-header-shell--filter-row': filterRowEnabled, 'grid-header-shell--body-resize-handles': props.columnResizeHandle === 'body-boundary' }" :style="paneLayoutStyle" @click.capture="resizeClickGuard.onHeaderClickCapture" @keydown="handleHeaderKeyboardNavigation">
     <slot name="center-chrome" />
 
     <div ref="leftPaneElement" class="grid-header-pane grid-header-pane--left" :style="leftPaneStyle" @wheel="onLinkedViewportWheel">
@@ -755,6 +755,10 @@ const props = defineProps({
   rowGroupId: {
     type: String,
     required: true,
+  },
+  columnResizeHandle: {
+    type: String as PropType<"header" | "body-boundary">,
+    default: "header",
   },
   externalFilterIndicators: {
     type: Array as PropType<readonly DataGridExternalFilterIndicator[]>,

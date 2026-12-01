@@ -2408,8 +2408,8 @@ export function useDataGridAppInteractionController<
         rowId: anchor.rowId ?? null,
       },
     }
-    options.selectionSnapshot.value = nextSnapshot
     options.runtime.api.selection.setSnapshot(nextSnapshot)
+    options.selectionSnapshot.value = nextSnapshot
     return options.normalizeCellCoord({
       rowIndex: anchor.rowIndex,
       columnIndex: anchor.colIndex,
@@ -2433,8 +2433,8 @@ export function useDataGridAppInteractionController<
         rowId: normalizedCoord.rowId ?? null,
       },
     }
-    options.selectionSnapshot.value = nextSnapshot
     options.runtime.api.selection.setSnapshot(nextSnapshot)
+    options.selectionSnapshot.value = nextSnapshot
     return normalizedCoord
   }
 
@@ -2461,8 +2461,8 @@ export function useDataGridAppInteractionController<
         rowId: anchor.rowId ?? null,
       },
     }
-    options.selectionSnapshot.value = nextSnapshot
     options.runtime.api.selection.setSnapshot(nextSnapshot)
+    options.selectionSnapshot.value = nextSnapshot
   }
 
   const promoteCommittedFillSelection = (range: DataGridCopyRange): void => {

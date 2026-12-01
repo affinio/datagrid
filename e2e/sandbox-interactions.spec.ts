@@ -1,6 +1,137 @@
 import { expect, type Locator, type Page, test } from "@playwright/test"
 
 test.describe("sandbox interaction contracts (adapted from affinio datagrid interactions)", () => {
+  test("resizes headerless virtualized columns by mouse and keyboard and honors minWidth", async ({ page }) => {
+    await gotoSandboxRoute(page, "/vue/body-resize-contract")
+    const grid = page.getByTestId("body-resize-grid")
+    const widths = page.getByTestId("body-resize-widths")
+    const updateCount = page.getByTestId("body-resize-updates")
+    const body = grid.locator(".grid-body-shared-vertical-scroll-shell")
+    const firstHandle = (): Locator => grid.locator('[data-datagrid-body-column-resize="first"]').first()
+    const readFirstWidth = async (): Promise<number> => JSON.parse((await widths.textContent()) ?? "{}").first
+
+    await expect(grid.locator(".grid-header-shell")).toHaveCount(0)
+    await expect(firstHandle()).toBeVisible()
+    await expect(firstHandle()).toHaveAttribute("role", "separator")
+    await expect(firstHandle()).toHaveAttribute("aria-orientation", "vertical")
+    await firstHandle().hover()
+    await expect.poll(() => firstHandle().evaluate(element => getComputedStyle(element).cursor)).toBe("col-resize")
+    const pointerZone = await firstHandle().boundingBox()
+    expect(pointerZone?.width ?? 0).toBeGreaterThanOrEqual(18)
+    const initialWidth = await readFirstWidth()
+    const handleBounds = await firstHandle().boundingBox()
+    expect(handleBounds).not.toBeNull()
+    if (!handleBounds) return
+    const startX = handleBounds.x + handleBounds.width / 2
+    const centerY = handleBounds.y + handleBounds.height / 2
+    await page.mouse.move(startX, centerY)
+    await page.mouse.down()
+    await page.mouse.move(startX + 36, centerY, { steps: 4 })
+    await page.mouse.up()
+    await expect.poll(readFirstWidth).toBeGreaterThan(initialWidth)
+    await expect.poll(async () => Number(await updateCount.textContent())).toBeGreaterThan(0)
+
+    const minHandleBounds = await firstHandle().boundingBox()
+    expect(minHandleBounds).not.toBeNull()
+    if (!minHandleBounds) return
+    const minStartX = minHandleBounds.x + minHandleBounds.width / 2
+    const minCenterY = minHandleBounds.y + minHandleBounds.height / 2
+    await page.mouse.move(minStartX, minCenterY)
+    await page.mouse.down()
+    await page.mouse.move(minStartX - 500, minCenterY, { steps: 6 })
+    await page.mouse.up()
+    await expect.poll(readFirstWidth).toBe(120)
+
+    await firstHandle().focus()
+    await page.keyboard.press("ArrowRight")
+    await expect.poll(readFirstWidth).toBe(130)
+
+    await body.evaluate(element => { element.scrollTop = 70 * 31 })
+    await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    const virtualRowIndex = await grid.locator('[data-datagrid-body-column-resize="first"]').evaluateAll(handles => {
+      const viewport = document.querySelector<HTMLElement>(".grid-body-shared-vertical-scroll-shell")
+      const viewportRect = viewport?.getBoundingClientRect()
+      if (!viewportRect) return null
+      const visibleHandle = handles.find(handle => {
+        const bounds = handle.getBoundingClientRect()
+        return bounds.top >= viewportRect.top && bounds.top < viewportRect.bottom
+      })
+      return visibleHandle?.closest<HTMLElement>(".grid-row")?.dataset.rowIndex ?? null
+    })
+    expect(virtualRowIndex).not.toBeNull()
+    if (virtualRowIndex === null) return
+    const virtualHandle = grid.locator(`.grid-row[data-row-index="${virtualRowIndex}"] [data-datagrid-body-column-resize="first"]`)
+    await expect(virtualHandle).toBeVisible()
+    const virtualBounds = await virtualHandle.boundingBox()
+    expect(virtualBounds).not.toBeNull()
+    if (!virtualBounds) return
+    const virtualWidth = await readFirstWidth()
+    const virtualX = virtualBounds.x + virtualBounds.width / 2
+    const virtualY = virtualBounds.y + virtualBounds.height / 2
+    await page.mouse.move(virtualX, virtualY)
+    await page.mouse.down()
+    await page.mouse.move(virtualX + 20, virtualY, { steps: 3 })
+    await page.mouse.up()
+    await expect.poll(readFirstWidth).toBeGreaterThan(virtualWidth)
+  })
+
+  test("resizes a headerless column from an explicit touch handle", async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: "http://127.0.0.1:4173", viewport: { width: 860, height: 720 }, hasTouch: true, isMobile: true })
+    try {
+      const page = await context.newPage()
+      await gotoSandboxRoute(page, "/vue/body-resize-contract")
+      const handle = page.getByTestId("body-resize-grid").locator('[data-datagrid-body-column-resize="first"]').first()
+      const widths = page.getByTestId("body-resize-widths")
+      const initialWidth = await handle.getAttribute("aria-valuenow")
+      const bounds = await handle.boundingBox()
+      expect(bounds).not.toBeNull()
+      if (!bounds) return
+      expect(bounds.width).toBeGreaterThanOrEqual(28)
+      await handle.evaluate((element, box) => {
+        const startX = box.x + box.width / 2
+        const y = box.y + box.height / 2
+        const dispatch = (type: string, x: number, active: boolean) => {
+          const touch = new Touch({ identifier: 7, target: element, clientX: x, clientY: y, screenX: x, screenY: y })
+          const touches = active ? [touch] : []
+          element.dispatchEvent(new TouchEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            touches,
+            targetTouches: touches,
+            changedTouches: [touch],
+          }))
+        }
+        dispatch("touchstart", startX, true)
+        dispatch("touchmove", startX + 32, true)
+        dispatch("touchend", startX + 32, false)
+      }, bounds)
+      await expect.poll(async () => Number(JSON.parse((await widths.textContent()) ?? "{}").first)).toBeGreaterThan(Number(initialWidth))
+    } finally {
+      await context.close()
+    }
+  })
+
+  test("keeps standard header resize handles in their existing location", async ({ page }) => {
+    await gotoSandboxRoute(page, "/vue/base-grid")
+    const stage = page.locator(".grid-stage:visible").first()
+    await expect(stage.locator(".grid-header-shell .col-resize").first()).toBeVisible()
+    await expect(stage.locator("[data-datagrid-body-column-resize]")).toHaveCount(0)
+  })
+
+  test("emits active row IDs for pointer selection and preserves keyboard selection events", async ({ page }) => {
+    await gotoSandboxRoute(page, "/vue/selection-change-contract")
+    const grid = page.getByTestId("selection-change-grid")
+    const events = page.getByTestId("selection-change-events")
+    const firstCell = grid.locator('.grid-cell[data-row-index="0"][data-column-key="matchingKey"]').first()
+
+    await firstCell.click()
+    await expect(firstCell).toHaveAttribute("aria-selected", "true")
+    await expect(events).toHaveText('[{"activeRowId":"port-1"}]')
+
+    await grid.locator(".grid-body-shared-vertical-scroll-shell").press("ArrowDown")
+    await expect(events).toHaveText('[{"activeRowId":"port-1"},{"activeRowId":"port-2"}]')
+  })
+
   test("highlights focused row and column axes and copies a clicked column header", async ({ page }) => {
     await gotoSandboxRoute(page, "/vue/theme-canvas-grid")
     const stage = page.locator('[data-testid="theme-grid-first"] .grid-stage:visible').first()

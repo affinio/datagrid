@@ -59,7 +59,10 @@ export function useDataGridAppHeaderResize<TRow>(
     resolveColumnWidthOverride: (columnKey) => {
       return options.visibleColumns.value.find(column => column.key === columnKey)?.width ?? null
     },
-    resolveColumnMinWidth: () => minColumnWidth,
+    resolveColumnMinWidth: columnKey => {
+      const column = options.visibleColumns.value.find(snapshot => snapshot.key === columnKey)
+      return Math.max(minColumnWidth, column?.column.minWidth ?? 0)
+    },
     applyColumnWidth: (columnKey, width) => {
       options.persistColumnWidth?.(columnKey, width)
     },

@@ -924,6 +924,36 @@ describe("DataGrid app facade contract", () => {
     }
   })
 
+  it("emits the current selection snapshot for pointer activation and keyboard navigation", async () => {
+    const wrapper = mount(DataGrid, {
+      attachTo: document.body,
+      props: {
+        rows: [{ rowId: "port-1", matchingKey: 1 }, { rowId: "port-2", matchingKey: 2 }],
+        columns: [{ key: "matchingKey", field: "matchingKey" }],
+        enableCellSelection: true,
+      },
+    })
+    try {
+      await flushRuntimeTasks()
+      await queryBodyCell(wrapper, 0, 0).trigger("mousedown", { button: 0, clientX: 12, clientY: 12 })
+      await flushRuntimeTasks()
+
+      const pointerEvents = wrapper.emitted("selection-change") ?? []
+      expect(pointerEvents).toHaveLength(1)
+      expect(pointerEvents[0]?.[0]).toMatchObject({ snapshot: { activeCell: { rowId: "port-1" } } })
+
+      await queryGridKeyboardViewport(wrapper).trigger("keydown", { key: "ArrowDown" })
+      await flushRuntimeTasks()
+
+      const events = wrapper.emitted("selection-change") ?? []
+      expect(events).toHaveLength(2)
+      expect(events[1]?.[0]).toMatchObject({ snapshot: { activeCell: { rowId: "port-2" } } })
+    } finally {
+      wrapper.unmount()
+      document.body.replaceChildren()
+    }
+  })
+
   it("resolves activateCell selection against the latest projection after asynchronous reveal", async () => {
     const wrapper = mount(DataGrid, {
       attachTo: document.body,

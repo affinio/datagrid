@@ -1,5 +1,16 @@
 # @affino/datagrid-vue
 
+## 0.18.2
+
+### Added
+
+- Add the `columnResizeHandle="body-boundary"` option for resizing columns in headerless tables, including pointer, touch, keyboard, controlled widths, and virtualized rows.
+- Emit `selection-change` with the current active-cell snapshot after pointer activation.
+
+### Validation
+
+- Focused resize contract tests, Vue package type-check, and Chromium acceptance tests for headerless resizing and default header behavior.
+
 ## 0.18.1
 
 ### Added

@@ -1094,6 +1094,10 @@ const DATA_GRID_APP_STYLES = `
   background: var(--datagrid-header-row-bg);
 }
 
+.grid-header-shell--body-resize-handles .col-resize {
+  display: none;
+}
+
 .grid-body-shell {
   position: relative;
   min-height: 0;
@@ -4241,6 +4245,34 @@ body.datagrid-fill-drag-cursor * {
   touch-action: none;
 }
 
+.col-resize--body {
+  right: 0;
+  width: 18px;
+  min-width: 18px;
+}
+
+.col-resize--body::after {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  bottom: 0;
+  width: 2px;
+  background: var(--datagrid-header-column-divider-color, var(--datagrid-column-divider-color));
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.col-resize--body:hover::after,
+.col-resize--body:focus-visible::after {
+  opacity: 1;
+}
+
+.col-resize--body:focus-visible {
+  outline: 2px solid var(--datagrid-column-menu-focus-ring);
+  outline-offset: -2px;
+}
+
 .col-resize--left {
   left: 0;
   right: auto;
@@ -4285,6 +4317,11 @@ body.datagrid-fill-drag-cursor * {
   min-width: 28px;
 }
 
+.grid-stage--coarse-pointer .col-resize--body {
+  width: 32px;
+  min-width: 32px;
+}
+
 @media (hover: none) and (pointer: coarse) {
   .cell-fill-handle {
     right: 0;
@@ -4316,6 +4353,11 @@ body.datagrid-fill-drag-cursor * {
   .col-resize {
     width: 28px;
     min-width: 28px;
+  }
+
+  .col-resize--body {
+    width: 32px;
+    min-width: 32px;
   }
 }
 

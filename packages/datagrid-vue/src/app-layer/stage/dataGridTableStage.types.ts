@@ -299,6 +299,7 @@ export interface DataGridTableStageSectionedProps<TRow extends Record<string, un
 export interface DataGridTableStageProps<TRow extends Record<string, unknown>>
   extends DataGridTableStageSectionedProps<TRow> {
   showHeader?: boolean
+  columnResizeHandle?: "header" | "body-boundary"
   mode: DataGridTableMode
   enableCellSelection?: boolean
   rowHeightMode: "fixed" | "auto"

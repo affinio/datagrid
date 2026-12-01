@@ -258,6 +258,8 @@ export type DataGridCellStyleResolver<TRow = unknown> = DataGridBivariantCallbac
   columnIndex: number,
 ], CSSProperties | null | undefined>
 
+export type DataGridColumnResizeHandle = "header" | "body-boundary"
+
 export function defineDataGridSelectionCellReader<TRow = unknown>() {
   return <TReader extends DataGridSelectionCellReader<TRow>>(reader: TReader): TReader => reader
 }
@@ -604,6 +606,11 @@ const dataGridProps = {
   showHeader: {
     type: Boolean,
     default: true,
+  },
+  /** Selects whether column resize handles are rendered in the header or at body cell boundaries. */
+  columnResizeHandle: {
+    type: String as PropType<DataGridColumnResizeHandle>,
+    default: "header",
   },
   rows: {
     type: Array as PropType<readonly unknown[]>,
@@ -1986,6 +1993,7 @@ const DataGridRuntimeComponent = defineComponent({
     return (): VNode => {
       const defaultRendererProps = {
         showHeader: props.showHeader,
+        columnResizeHandle: props.columnResizeHandle,
         mode: inferredMode.value,
         rows: props.rows as readonly Record<string, unknown>[],
         runtime: dataGridRef.value?.runtime ?? null,

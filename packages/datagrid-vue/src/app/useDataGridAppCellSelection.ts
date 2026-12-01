@@ -292,8 +292,8 @@ export function useDataGridAppCellSelection<TRow>(
       colIndex: anchor.colIndex,
       rowId: anchor.rowId ?? null,
     }
-    options.selectionSnapshot.value = snapshot
     options.runtime.api.selection.setSnapshot(snapshot)
+    options.selectionSnapshot.value = snapshot
   }
 
   const resolveSelectionRange = (): DataGridCopyRange | null => {
@@ -379,8 +379,8 @@ export function useDataGridAppCellSelection<TRow>(
           rowId: normalizedCoord.rowId,
         },
       }
-      options.selectionSnapshot.value = focusOnlySnapshot
       options.runtime.api.selection.setSnapshot(focusOnlySnapshot)
+      options.selectionSnapshot.value = focusOnlySnapshot
       return
     }
     const context = buildSelectionContext()
